@@ -56,7 +56,7 @@ linkedinify export --queue
 linkedinify import ./queue-snapshot.results.json
 ```
 
-The network-manager skill [`.skillshare/skills/linkedin-send-queue/SKILL.md`](../.skillshare/skills/linkedin-send-queue/SKILL.md) sends the queued leads from a signed-in browser and writes the outcomes back. Its committed default talks to `linkedinify` on `PATH`.
+The network-manager skill [`.skillshare/skills/linkedin-send-queue/SKILL.md`](../../.skillshare/skills/linkedin-send-queue/SKILL.md) sends the queued leads from a signed-in browser and writes the outcomes back. Its committed default talks to `linkedinify` on `PATH`.
 
 ## Reports and catch-up
 
@@ -68,4 +68,4 @@ linkedinify rescore
 
 `report` writes a markdown file under the reports directory. `catch-up` discovers and reconciles when this machine is awake, online, and due. `rescore` reapplies the current rules to stored leads.
 
-Timers installed by init run discover, reconcile, and catch-up without a terminal. Details: [../00_docs/maintenance.md](../00_docs/maintenance.md).
+Timers installed by init run discover, reconcile, and catch-up without a terminal. Details: [../operations/maintenance.md](../operations/maintenance.md).

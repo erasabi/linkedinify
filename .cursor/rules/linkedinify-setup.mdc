@@ -5,6 +5,6 @@ alwaysApply: false
 
 # linkedinify setup
 
-When the user asks to install, initialize, or do first-time setup, follow `.skillshare/skills/linkedinify-setup/SKILL.md` and `docs/getting-started.md`.
+When the user asks to install, initialize, or do first-time setup, follow `.skillshare/skills/linkedinify-setup/SKILL.md` and `docs/guide/getting-started.md`.
 
 Leave LinkedIn login and `linkedinify priorities init` to the user. Do not invent a city, job, or password. Do not commit the home config or the session directory.

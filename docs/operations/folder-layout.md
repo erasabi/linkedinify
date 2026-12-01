@@ -12,12 +12,12 @@
 | `scripts/install-local.sh` | Venv, editable install, then `linkedinify init` |
 | `scripts/mcp-linkedin.sh` | MCP launcher |
 | `.skillshare/skills/linkedin-send-queue/` | Network-manager workflow for any agent tool skillshare syncs |
-| `docs/getting-started.md` | First install |
-| `docs/usage.md` | Everyday commands |
-| `docs/features.md` | What the app does |
-| `docs/mcp-session.md` | LinkedIn session login |
-| `docs/limits-and-risk.md` | Caps and account risk |
-| `.skillshare/skills/linkedinify-setup/` | Agent workflow for that first install |
+| `.skillshare/skills/linkedinify-setup/` | Agent workflow for first install |
+| `docs/guide/` | Person-facing guide: install, usage, features, session, limits |
+| `docs/operations/` | Operator topics: services, architecture, paths, timers, failures |
+| `LICENSE` | MIT license |
+| `CONTRIBUTING.md` | How to test and open a change |
+| `SECURITY.md` | How to report a vulnerability |
 
 This machine, outside git:
 

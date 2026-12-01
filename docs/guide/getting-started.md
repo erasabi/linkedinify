@@ -61,7 +61,7 @@ linkedinify priorities init
 
 This writes `~/.config/linkedinify/queries/search_priorities.txt`. The interview can read your logged-in profile for a metro and headline guess. You confirm those fields. The repo does not ship your city, job, or company list.
 
-Optional company seeds go in `~/.config/linkedinify/seeds/staffing_companies.json`. The committed example has an empty `companies` array. Format notes are in [queries/search_priorities.template.txt](../queries/search_priorities.template.txt).
+Optional company seeds go in `~/.config/linkedinify/seeds/staffing_companies.json`. The committed example has an empty `companies` array. Format notes are in [queries/search_priorities.template.txt](../../queries/search_priorities.template.txt).
 
 ## Check that it runs
 
@@ -72,4 +72,4 @@ linkedinify status
 
 Dry-run uses fixture profiles and does not call LinkedIn. `status` should print without an error. Open `http://127.0.0.1:8766` for the Network page.
 
-Next: [usage.md](usage.md). Deeper service notes: [../00_docs/setup.md](../00_docs/setup.md).
+Next: [usage.md](usage.md). Deeper service notes: [../operations/setup.md](../operations/setup.md).

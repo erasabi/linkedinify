@@ -56,7 +56,7 @@ Defaults are conservative for a free LinkedIn account: 8 invites a day, 70 a wee
 | `UV_HTTP_TIMEOUT` | First-run download timeout. Use `300` |
 | `DASHBOARD_HOST` / `DASHBOARD_PORT` | Dashboard bind |
 
-See [`.env.example`](../.env.example). Do not store a LinkedIn password there.
+See [`.env.example`](../../.env.example). Do not store a LinkedIn password there.
 
 ## Tests
 

@@ -1,6 +1,6 @@
 # Setup
 
-The short path is [../docs/getting-started.md](../docs/getting-started.md). An agent follows [../.skillshare/skills/linkedinify-setup/SKILL.md](../.skillshare/skills/linkedinify-setup/SKILL.md). This page is the service detail behind that path.
+The short path is [../guide/getting-started.md](../guide/getting-started.md). An agent follows [../../.skillshare/skills/linkedinify-setup/SKILL.md](../../.skillshare/skills/linkedinify-setup/SKILL.md). This page is the service detail behind that path.
 
 ## Prerequisites
 

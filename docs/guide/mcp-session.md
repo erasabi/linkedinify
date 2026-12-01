@@ -2,7 +2,7 @@
 
 The agent does **not** talk to LinkedIn with a password or cookie you paste into `.env`. It drives [stickerdaniel/linkedin-mcp-server](https://github.com/stickerdaniel/linkedin-mcp-server) (Apache-2.0), which keeps a Patchright Chromium profile under `~/.linkedin-mcp/`.
 
-Package on PyPI: `mcp-server-linkedin`, **pinned to 4.28.0**. Interactive login: `uvx mcp-server-linkedin==4.28.0 --login`. The agent’s live calls go through [`scripts/mcp-linkedin.sh`](../scripts/mcp-linkedin.sh), which:
+Package on PyPI: `mcp-server-linkedin`, **pinned to 4.28.0**. Interactive login: `uvx mcp-server-linkedin==4.28.0 --login`. The agent’s live calls go through [`scripts/mcp-linkedin.sh`](../../scripts/mcp-linkedin.sh), which:
 
 - Installs `mcp-server-linkedin==4.28.0` with `uv tool install` when the installed tool is missing or a different version, and runs that binary directly (**not** `uvx` on the MCP stdio pipe). Sets `FASTMCP_SHOW_SERVER_BANNER=false` so FastMCP 4.2 does not print a Rich banner on stdout.
 - Takes a `flock` on `~/.linkedin-mcp/stdio.lock` so send and discover never drive Chromium at once.
@@ -40,7 +40,7 @@ If login is already valid, the first MCP tool call that needs auth will reuse it
 
 ## Cursor MCP config
 
-Project file: [`.cursor/mcp.json`](../.cursor/mcp.json)
+Project file: [`.cursor/mcp.json`](../../.cursor/mcp.json)
 
 ```json
 {

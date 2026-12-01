@@ -1,5 +1,5 @@
 ---
-description: linkedinify context — read 00_docs/ before acting; keep docs in sync with changes
+description: linkedinify context — read docs/operations/ before acting; keep docs in sync with changes
 alwaysApply: true
 ---
 
@@ -9,34 +9,34 @@ This repo is **linkedinify**: one install discovers and scores LinkedIn leads fo
 
 ## Before completing any task
 
-1. Read `00_docs/README.md` for the overview and topic index.
+1. Read `docs/operations/README.md` for the operator index.
 2. Read the topic doc that matches the work:
-   - `docs/getting-started.md` — first install
-   - `docs/usage.md` — everyday commands
-   - `docs/features.md` — what the app does
+   - `docs/guide/getting-started.md` — first install
+   - `docs/guide/usage.md` — everyday commands
+   - `docs/guide/features.md` — what the app does
    - `.skillshare/skills/linkedinify-setup/SKILL.md` — agent-run first install
-   - `00_docs/setup.md` — services after init
-   - `00_docs/architecture.md` — stack and data flow
-   - `00_docs/access-and-networking.md` — dashboard bind
-   - `00_docs/folder-layout.md` — repo paths and the home config
-   - `00_docs/maintenance.md` — routine ops, logs, timers
-   - `00_docs/troubleshooting.md` — failures
-   - `docs/mcp-session.md` — MCP login
-   - `docs/limits-and-risk.md` — caps
+   - `docs/operations/setup.md` — services after init
+   - `docs/operations/architecture.md` — stack and data flow
+   - `docs/operations/access-and-networking.md` — dashboard bind
+   - `docs/operations/folder-layout.md` — repo paths and the home config
+   - `docs/operations/maintenance.md` — routine ops, logs, timers
+   - `docs/operations/troubleshooting.md` — failures
+   - `docs/guide/mcp-session.md` — MCP login
+   - `docs/guide/limits-and-risk.md` — caps
 3. Person config, priorities, seeds, and profile drafts live in `~/.config/linkedinify/`. Do not commit them. Do not add deploy manifests, host names, or operator env files to the repo.
 
 ## Keep docs in sync
 
-When your changes affect behavior, paths, commands, flags, timers, services, env vars, or install steps, **update `00_docs/` in the same task**.
+When your changes affect behavior, paths, commands, flags, timers, services, env vars, or install steps, **update `docs/guide/` or `docs/operations/` in the same task**.
 
 | Change touches… | Update… |
 |-----------------|---------|
-| Install, init, or first-run docs | `docs/getting-started.md`, `00_docs/setup.md`, `.skillshare/skills/linkedinify-setup/SKILL.md` |
-| Everyday commands or feature list | `docs/usage.md`, `docs/features.md`, `README.md` |
-| Paths | `folder-layout.md` |
-| Dashboard bind | `access-and-networking.md` |
-| Routine ops, logs, timers | `maintenance.md` |
-| Failures | `troubleshooting.md` |
-| MCP / login | `docs/mcp-session.md` |
-| Caps | `docs/limits-and-risk.md` |
-| A new tool | `architecture.md`, `folder-layout.md`, and the README index |
+| Install, init, or first-run docs | `docs/guide/getting-started.md`, `docs/operations/setup.md`, `.skillshare/skills/linkedinify-setup/SKILL.md` |
+| Everyday commands or feature list | `docs/guide/usage.md`, `docs/guide/features.md`, `README.md` |
+| Paths | `docs/operations/folder-layout.md` |
+| Dashboard bind | `docs/operations/access-and-networking.md` |
+| Routine ops, logs, timers | `docs/operations/maintenance.md` |
+| Failures | `docs/operations/troubleshooting.md` |
+| MCP / login | `docs/guide/mcp-session.md` |
+| Caps | `docs/guide/limits-and-risk.md` |
+| A new tool | `docs/operations/architecture.md`, `docs/operations/folder-layout.md`, and the README index |

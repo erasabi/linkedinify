@@ -14,20 +14,26 @@ priorities + seeds          discover (session search, else public search)
    you invite on LinkedIn → queue apply --sent
 ```
 
-## Start here
+## Guide
 
 | | |
 |---|---|
-| First install | [docs/getting-started.md](docs/getting-started.md) |
-| Day-to-day commands | [docs/usage.md](docs/usage.md) |
-| What the app does | [docs/features.md](docs/features.md) |
+| First install | [docs/guide/getting-started.md](docs/guide/getting-started.md) |
+| Day-to-day commands | [docs/guide/usage.md](docs/guide/usage.md) |
+| What the app does | [docs/guide/features.md](docs/guide/features.md) |
+| Session login | [docs/guide/mcp-session.md](docs/guide/mcp-session.md) |
+| Caps and account risk | [docs/guide/limits-and-risk.md](docs/guide/limits-and-risk.md) |
 
 An agent in this repo can run that first install by following [`.skillshare/skills/linkedinify-setup/SKILL.md`](.skillshare/skills/linkedinify-setup/SKILL.md). You still complete LinkedIn login yourself. Captcha and 2FA need a person.
 
-## More detail
+## Operations
 
-| Topic | Doc |
-|---|---|
-| Session login | [docs/mcp-session.md](docs/mcp-session.md) |
-| Caps and account risk | [docs/limits-and-risk.md](docs/limits-and-risk.md) |
-| Services, paths, timers, failures | [00_docs/README.md](00_docs/README.md) |
+Services, paths, timers, and failures: [docs/operations/README.md](docs/operations/README.md).
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Report security issues through the process in [SECURITY.md](SECURITY.md). Do not open a public issue for a vulnerability, and do not include a LinkedIn session or password.
+
+## License
+
+[MIT](LICENSE). Copyright (c) 2026 Elan Rasabi.

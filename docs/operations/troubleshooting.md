@@ -6,7 +6,7 @@
 | MCP “setup/authentication in progress” | First Chromium download | Wait; set `UV_HTTP_TIMEOUT=300`; retry |
 | Login window never appears over SSH | No DISPLAY | Use GNOME Remote Desktop / console, then `uvx mcp-server-linkedin@latest --login` |
 | `Missing X server or $DISPLAY` / headed Chromium dies | MCP launched headed on a display-less systemd session | Install `xvfb`; use `scripts/mcp-linkedin.sh` (Xvfb wrap). Restart send/discover units |
-| Tool says login window is open / `login_in_progress` | The saved browser profile does not match this machine | Complete `--login` once on a visible display. Copying a profile from another computer is often not enough. See [mcp-session.md](../docs/mcp-session.md) |
+| Tool says login window is open / `login_in_progress` | The saved browser profile does not match this machine | Complete `--login` once on a visible display. Copying a profile from another computer is often not enough. See [mcp-session.md](../guide/mcp-session.md) |
 | Live discover returns empty / auth errors | Session expired or never logged in | Re-run `--login` on the desktop |
 | Session discover finishes in ~30s with 0 people | Keywords too long, or public fallback | `linkedinify discover plan` should show one title per line. A short title plus your metro should return people |
 | Weekly limit / restriction text in events | LinkedIn cap or automation flag | Circuit breaker should pause; stop the unit and wait |

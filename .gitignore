@@ -18,4 +18,4 @@ reports/*.md
 
 # This checkout's operator files. The product does not ship a deploy toolchain.
 /ops/
-/00_docs/local/
+/docs/operations/local/

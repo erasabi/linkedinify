@@ -12,7 +12,7 @@ metadata:
 - The user asks to install, initialize, or do first-time setup of linkedinify.
 - The user asks an agent to get the CLI, dashboard, or timers running on this machine.
 
-Read [docs/getting-started.md](../../../docs/getting-started.md) and follow it. This skill is the same procedure, with the stops an agent must not skip.
+Read [docs/guide/getting-started.md](../../../docs/guide/getting-started.md) and follow it. This skill is the same procedure, with the stops an agent must not skip.
 
 ## Steps
 
@@ -46,7 +46,7 @@ Read [docs/getting-started.md](../../../docs/getting-started.md) and follow it. 
    .venv/bin/linkedinify status
    ```
 
-   Dry-run must not contact LinkedIn. Report the command result in a sentence. Give them `http://127.0.0.1:8766` for the dashboard and [docs/usage.md](../../../docs/usage.md) for everyday commands.
+   Dry-run must not contact LinkedIn. Report the command result in a sentence. Give them `http://127.0.0.1:8766` for the dashboard and [docs/guide/usage.md](../../../docs/guide/usage.md) for everyday commands.
 
 ## Do not
 
