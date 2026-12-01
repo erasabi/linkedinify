@@ -1,0 +1,10 @@
+---
+description: Use when the user asks to install linkedinify, initialize it, run first-time setup, or get the CLI and dashboard running
+alwaysApply: false
+---
+
+# linkedinify setup
+
+When the user asks to install, initialize, or do first-time setup, follow `.skillshare/skills/linkedinify-setup/SKILL.md` and `docs/getting-started.md`.
+
+Leave LinkedIn login and `linkedinify priorities init` to the user. Do not invent a city, job, or password. Do not commit the home config or the session directory.

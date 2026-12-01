@@ -1,0 +1,6 @@
+{
+  "region": "",
+  "type": "staffing",
+  "description": "Optional staffing companies for discover seeds. Add companies in the home config copy; this example ships with none.",
+  "companies": []
+}

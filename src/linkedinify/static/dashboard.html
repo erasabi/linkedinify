@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>linkedinify</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --bg-elev: #12192d;
+      --bg-elev-2: #182038;
+      --line: #273252;
+      --text: #e8edf8;
+      --muted: #93a0bf;
+      --faint: #6d7a99;
+      --accent: #5b8def;
+      --accent-2: #7dd3c0;
+      --good: #3ecf8e;
+      --warn: #e8b84a;
+      --bad: #f07178;
+      --tier-a: #7dd3c0;
+      --tier-b: #5b8def;
+      --tier-c: #b8a4e8;
+      --shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      font: 14px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+      font-variant-ligatures: none;
+      background:
+        radial-gradient(1200px 500px at 10% -10%, rgba(91, 141, 239, 0.16), transparent 50%),
+        radial-gradient(900px 400px at 90% 0%, rgba(125, 211, 192, 0.08), transparent 45%),
+        var(--bg);
+      color: var(--text);
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    button, input, select { font: inherit; }
+    .wrap { max-width: 1480px; margin: 0 auto; padding: 20px 20px 48px; }
+    header.top {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      gap: 16px; margin-bottom: 18px; flex-wrap: wrap;
+    }
+    .brand { display: flex; flex-direction: column; gap: 4px; }
+    .brand-row { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+    .brand h1 { margin: 0; font-size: 22px; letter-spacing: -0.03em; }
+    .tool-nav { display: flex; gap: 8px; margin: 0 0 16px; }
+    .tool-nav a {
+      border: 1px solid var(--line); background: var(--bg-elev); color: var(--muted);
+      border-radius: 999px; padding: 4px 12px; font-size: 12px;
+    }
+    .tool-nav a[aria-current="page"] {
+      color: var(--text); border-color: #31558f; background: #1a2c52;
+    }
+    .who-name {
+      font-size: 20px; font-weight: 400; font-style: italic;
+      letter-spacing: -0.02em; color: var(--accent-2);
+    }
+    .who-name:empty { display: none; }
+    .brand p { margin: 0; color: var(--muted); font-size: 13px; }
+    .top-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      border: 1px solid var(--line); background: var(--bg-elev);
+      border-radius: 999px; padding: 4px 10px; font-size: 12px; color: var(--muted);
+      white-space: nowrap;
+    }
+    .pill b { color: var(--text); font-weight: 650; }
+    .pill.live { color: #9ff0c8; border-color: #245c45; background: #123226; }
+    .pill.dry { color: #ffe08a; border-color: #6d5720; background: #2c2410; }
+    .pill.ok { color: #9ff0c8; border-color: #245c45; }
+    .pill.danger { color: #ffc1c5; border-color: #6d2a30; background: #3a1518; }
+    .toggle {
+      border: 1px solid var(--line); background: var(--bg-elev); color: var(--text);
+      border-radius: 999px; padding: 6px 12px; cursor: pointer;
+    }
+    .toggle.on { border-color: #31558f; background: #1a2c52; }
+    .cards {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px; margin-bottom: 16px;
+    }
+    .card {
+      background: var(--bg-elev); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 14px 16px; min-height: 96px;
+    }
+    .card .k { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; }
+    .card .v { font-size: 28px; font-weight: 700; letter-spacing: -0.03em; margin-top: 6px; }
+    .card .v small { font-size: 14px; font-weight: 650; color: var(--muted); }
+    .bar { height: 5px; background: #243049; border-radius: 99px; margin-top: 10px; overflow: hidden; }
+    .bar > i { display: block; height: 100%; background: var(--accent); border-radius: inherit; }
+    .bar.warn > i { background: var(--warn); }
+    .bar.full > i { background: var(--bad); }
+    .growth { margin-bottom: 16px; padding: 14px 16px 12px; }
+    .growth-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+    .growth-note { margin: 0 0 10px; font-size: 12px; color: var(--muted); line-height: 1.4; }
+    .growth h2 { margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .growth .total { font-size: 22px; font-weight: 700; }
+    .growth .delta { color: var(--muted); font-size: 13px; }
+    .bars { display: flex; align-items: flex-end; gap: 3px; height: 72px; margin-top: 12px; }
+    .bars span { flex: 1; display: flex; align-items: flex-end; height: 100%; }
+    .bars i { display: block; width: 100%; background: #2f8f68; border-radius: 3px 3px 0 0; min-height: 2px; }
+    .axis { display: flex; justify-content: space-between; color: var(--faint); font-size: 11px; margin-top: 6px; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 14px; }
+    .panel {
+      background: var(--bg-elev); border: 1px solid var(--line);
+      border-radius: var(--radius); overflow: hidden;
+    }
+    .toolbar {
+      display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+      padding: 12px; border-bottom: 1px solid var(--line);
+    }
+    .search {
+      flex: 1 1 220px; min-width: 180px;
+      background: var(--bg); border: 1px solid var(--line); color: var(--text);
+      border-radius: 10px; padding: 8px 10px;
+    }
+    .chiprow { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip {
+      border: 1px solid var(--line); background: transparent; color: var(--muted);
+      border-radius: 999px; padding: 5px 10px; cursor: pointer; font-size: 12px;
+    }
+    .chip.active { color: var(--text); background: #1c2b4d; border-color: #3b5ea3; }
+    .hint { color: var(--faint); font-size: 12px; margin-left: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    .table-scroll { overflow: auto; max-height: calc(100vh - 280px); }
+    th, td { padding: 10px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid #1c2438; overflow-wrap: anywhere; }
+    th {
+      position: sticky; top: 0; background: #141c32; z-index: 1;
+      color: var(--faint); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em;
+      font-weight: 650; cursor: pointer; user-select: none; white-space: nowrap;
+    }
+    td.nowrap { white-space: nowrap; overflow-wrap: normal; }
+    tr.lead { cursor: pointer; }
+    tr.lead:hover { background: rgba(91, 141, 239, 0.06); }
+    tr.lead.selected { background: rgba(91, 141, 239, 0.12); }
+    .who { font-weight: 650; }
+    .sub { color: var(--muted); font-size: 12px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+    .status, .tier {
+      display: inline-flex; border-radius: 999px; padding: 2px 8px; font-size: 11px; font-weight: 700;
+    }
+    .st-queued { background: #24345a; color: #b7ccff; }
+    .st-pending, .st-dry_run { background: #3a3114; color: #ffe08a; }
+    .st-accepted { background: #143226; color: #9ff0c8; }
+    .st-connected, .st-already_connected { background: #1a2c3a; color: #b7e3f5; }
+    .st-skipped { background: #2a3144; color: #c5cde0; }
+    .st-failed, .st-send_failed, .st-unavailable, .st-connect_unavailable, .st-follow_only, .st-outcome_unknown, .st-unknown { background: #3a1518; color: #ffc1c5; }
+    .t-A { background: #16352e; color: var(--tier-a); }
+    .t-B { background: #1a2c52; color: #b7ccff; }
+    .t-C { background: #2b2448; color: var(--tier-c); }
+    .note-dot { color: var(--accent-2); font-size: 11px; font-weight: 700; }
+    .side { display: flex; flex-direction: column; gap: 14px; }
+    .side h2, .drawer h2 { margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .side .panel, .next-item, .ev { padding: 12px; }
+    .next-item + .next-item, .ev + .ev { border-top: 1px solid var(--line); }
+    .next-item { display: block; }
+    .empty { color: var(--faint); padding: 28px 16px; text-align: center; }
+    .drawer-back {
+      position: fixed; inset: 0; background: rgba(6, 9, 18, 0.55);
+      opacity: 0; pointer-events: none; transition: opacity .16s ease; z-index: 20;
+    }
+    .drawer-back.open { opacity: 1; pointer-events: auto; }
+    .drawer {
+      position: fixed; top: 0; right: 0; height: 100%; width: min(520px, 100%);
+      background: #101728; border-left: 1px solid var(--line); box-shadow: var(--shadow);
+      transform: translateX(104%); transition: transform .18s ease; z-index: 21;
+      overflow: auto; padding: 22px;
+    }
+    .drawer.open { transform: none; }
+    .drawer-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+    .x {
+      border: 1px solid var(--line); background: var(--bg-elev); color: var(--text);
+      border-radius: 8px; padding: 6px 10px; cursor: pointer;
+    }
+    .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0; }
+    .kv { background: var(--bg-elev); border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+    .kv .k { color: var(--faint); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .kv .v { margin-top: 4px; word-break: break-word; }
+    .rationale {
+      background: #172033; border: 1px solid var(--line); border-radius: 12px;
+      padding: 12px; margin: 8px 0 16px; color: #d5def0;
+    }
+    .score { margin: 8px 0; }
+    .score-row { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-size: 12px; }
+    .score-row span { width: 110px; color: var(--muted); }
+    .score-row em { width: 36px; font-style: normal; text-align: right; }
+    .score-row .bar { flex: 1; margin: 0; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .tag { background: #1c2b4d; color: #c9d8ff; border-radius: 999px; padding: 3px 8px; font-size: 11px; }
+    .note-box {
+      background: #14261f; border: 1px solid #245c45; border-radius: 12px;
+      padding: 12px; color: #cfeedd; margin: 10px 0 16px;
+    }
+    .timeline { margin-top: 8px; }
+    .ev time { display: block; color: var(--faint); font-size: 11px; }
+    .ev .act { font-weight: 650; }
+    .json {
+      margin-top: 6px; background: #0b1020; border-radius: 8px; padding: 8px;
+      color: #c5d0ea; overflow: auto; max-height: 180px; font-size: 11px;
+    }
+    .err { color: var(--bad); padding: 12px; }
+    .btn {
+      border: 1px solid #31558f; background: #1a2c52; color: var(--text);
+      border-radius: 10px; padding: 6px 12px; cursor: pointer;
+    }
+    .btn.ghost { background: var(--bg-elev); border-color: var(--line); }
+    .pri-drawer { width: min(920px, 100%); }
+    .pri-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+    .pri-col { background: var(--bg-elev); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+    .pri-col h3 { margin: 0 0 8px; font-size: 14px; }
+    .pri-col label { display: block; color: var(--faint); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; margin: 8px 0 4px; }
+    .pri-col input, .pri-col textarea {
+      width: 100%; background: var(--bg); border: 1px solid var(--line); color: var(--text);
+      border-radius: 8px; padding: 8px; resize: vertical;
+    }
+    .trait { display: flex; gap: 8px; align-items: flex-start; margin-top: 8px; }
+    .trait .rank { width: 22px; color: var(--accent-2); font-weight: 700; padding-top: 8px; }
+    .trait-actions { display: flex; flex-direction: column; gap: 4px; }
+    .trait-actions button, .pri-foot button {
+      border: 1px solid var(--line); background: var(--bg); color: var(--text);
+      border-radius: 8px; padding: 4px 8px; cursor: pointer;
+    }
+    .pri-foot { display: flex; gap: 8px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
+    .saved { color: var(--good); }
+    @media (max-width: 800px) {
+      .pri-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 1100px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .hide-sm { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div class="brand">
+        <div class="brand-row">
+          <h1>linkedinify</h1>
+          <span id="who" class="who-name"></span>
+        </div>
+        <p>Network manager: queue, scoring, send budget, and session history</p>
+      </div>
+      <div class="top-meta">
+        <button id="exportBtn" class="btn" type="button">Export send queue</button>
+        <button id="importBtn" class="btn ghost" type="button">Import send results</button>
+        <input id="importFile" type="file" accept="application/json,.json" hidden />
+        <button id="prioritiesBtn" class="btn ghost" type="button">Edit search priorities</button>
+        <span id="modePill" class="pill">mode</span>
+        <span id="circuitPill" class="pill">circuit</span>
+        <span id="refreshPill" class="pill">refresh</span>
+        <button id="autoBtn" class="toggle on" type="button">Auto 15s</button>
+      </div>
+    </header>
+    <nav class="tool-nav" aria-label="Tools">
+      <a href="/" aria-current="page">Network</a>
+    </nav>
+
+    <section id="cards" class="cards"></section>
+    <section id="growth" class="panel growth"></section>
+    <section id="messages" class="panel growth"></section>
+
+    <div class="layout">
+      <section class="panel">
+        <div class="toolbar">
+          <input id="q" class="search" placeholder="Search name, title, company, location, username…  /" />
+          <div id="statusChips" class="chiprow"></div>
+          <div id="tierChips" class="chiprow"></div>
+          <div id="metricChips" class="chiprow"></div>
+          <label class="pill"><input id="hideFixtures" type="checkbox" checked /> Hide fixtures</label>
+          <span id="countHint" class="hint"></span>
+        </div>
+        <div id="tableWrap"></div>
+      </section>
+      <aside class="side">
+        <section class="panel">
+          <div class="next-item"><h2>Next sends</h2></div>
+          <div id="nextSends"></div>
+        </section>
+        <section class="panel">
+          <div class="next-item"><h2>Recent runs</h2></div>
+          <div id="runs"></div>
+        </section>
+        <section class="panel">
+          <div class="next-item"><h2>Activity</h2></div>
+          <div id="activity"></div>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <div id="drawerBack" class="drawer-back"></div>
+  <aside id="drawer" class="drawer"></aside>
+  <div id="priBack" class="drawer-back"></div>
+  <aside id="priDrawer" class="drawer pri-drawer"></aside>
+
+  <script>
+    const STATE = {
+      overview: null,
+      leads: [],
+      events: [],
+      q: "",
+      status: "all",
+      tier: "all",
+      metrics: [],
+      messageRange: "months",
+      hideFixtures: true,
+      sort: { key: "composite", dir: "desc" },
+      selected: null,
+      auto: true,
+      timer: null,
+      priorities: null,
+    };
+    const STATUS_GROUPS = {
+      all: null,
+      queued: ["queued"],
+      pending: ["pending", "connected"],
+      accepted: ["accepted"],
+      already_connected: ["already_connected"],
+      failed: ["failed", "send_failed", "unavailable", "connect_unavailable", "follow_only", "outcome_unknown", "unknown"],
+      skipped: ["skipped"],
+    };
+    const STATUS_LABELS = {
+      pending: "Request sent",
+      connected: "Request sent",
+      accepted: "Accepted",
+      already_connected: "Already connected",
+      queued: "Queued",
+      skipped: "Skipped",
+      failed: "Failed",
+    };
+    const METRIC_FILTERS = [
+      ["atlanta", "Atlanta"],
+      ["remote", "Remote"],
+      ["coastal", "Coastal"],
+      ["frontend", "Frontend"],
+      ["fullstack_cloud", "Cloud"],
+      ["tech_leadership", "Tech leadership"],
+      ["broad_senior", "Senior"],
+      ["agency", "Agency"],
+      ["government", "Government"],
+      ["enterprise", "Enterprise"],
+      ["cyber", "Cyber"],
+    ];
+    const SCORE_LABELS = {
+      atlanta: "Atlanta",
+      remote: "Remote",
+      coastal: "NYC / Miami / LA",
+      tech_leadership: "Tech leadership",
+      government: "Government",
+      enterprise: "Stable / enterprise",
+      agency: "Agency",
+      composite: "Composite",
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const pretty = (v) => {
+      if (v == null || v === "") return "—";
+      if (typeof v === "object") return "—";
+      const s = String(v).trim();
+      if (!s || s.startsWith("{") || s.startsWith("[")) return "—";
+      return s.replace(/_/g, " ");
+    };
+    const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+    const fmtTime = (v, withSeconds = false) => {
+      if (!v) return "—";
+      const d = new Date(v);
+      if (Number.isNaN(d.getTime())) return String(v).replace("T", " ").slice(0, 19);
+      const opts = { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" };
+      if (withSeconds) opts.second = "2-digit";
+      return d.toLocaleString(undefined, opts);
+    };
+    const eventBlurb = (ev) => {
+      const p = ev.payload || {};
+      return ev.lead_name || p.status || p.reason || p.source || ev.mcp_tool || "";
+    };
+    const pct = (n, d) => !d ? 0 : Math.min(100, Math.round((n / d) * 100));
+    const statusClass = (s) => `status st-${esc(s || "unknown")}`;
+    const statusLabel = (s) => STATUS_LABELS[s] || pretty(s);
+
+    async function getJSON(url) {
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) throw new Error(`${res.status} ${url}`);
+      return res.json();
+    }
+
+    function renderIdentity() {
+      const name = ((STATE.overview && STATE.overview.identity) || {}).name || "";
+      $("who").textContent = name;
+    }
+
+    function traitField(section, index, text) {
+      return `<div class="trait">
+        <div class="rank">${index + 1}</div>
+        <textarea data-pri="${section}" data-i="${index}" rows="3">${esc(text)}</textarea>
+        <div class="trait-actions">
+          <button type="button" data-move="${section}" data-dir="-1" data-i="${index}">Up</button>
+          <button type="button" data-move="${section}" data-dir="1" data-i="${index}">Down</button>
+          <button type="button" data-drop="${section}" data-i="${index}">Remove</button>
+        </div>
+      </div>`;
+    }
+
+    function readPrioritiesForm() {
+      const doc = STATE.priorities;
+      if (!doc) return;
+      for (const name of ["recruiters", "others"]) {
+        const roles = document.querySelector(`[data-roles="${name}"]`);
+        if (roles) doc[name].roles = roles.value.split(",").map((part) => part.trim()).filter(Boolean);
+        document.querySelectorAll(`textarea[data-pri="${name}"]`).forEach((el) => {
+          doc[name].traits[Number(el.dataset.i)] = el.value;
+        });
+      }
+    }
+
+    function renderPriorities() {
+      const doc = STATE.priorities;
+      if (!doc) return;
+      const column = (name, title, hint) => {
+        const block = doc[name] || { roles: [], traits: [] };
+        const traits = (block.traits || []).map((text, index) => traitField(name, index, text)).join("");
+        return `<section class="pri-col">
+          <h3>${title}</h3>
+          <p class="sub">${hint}</p>
+          <label>Titles, comma-separated</label>
+          <input data-roles="${name}" value="${esc((block.roles || []).join(", "))}" />
+          <label>Traits, searched from 1 downward</label>
+          ${traits || `<div class="empty">No traits yet.</div>`}
+          <div class="pri-foot"><button type="button" data-add="${name}">Add trait</button></div>
+        </section>`;
+      };
+      $("priDrawer").innerHTML = `
+        <div class="drawer-head">
+          <div>
+            <h2>Search priorities</h2>
+            <p class="sub">${esc(doc.path || "")}</p>
+          </div>
+          <button class="x" id="closePri" type="button">Close</button>
+        </div>
+        <p class="sub">1 is searched first. Saving renumbers the list in the order shown. The next discover uses this file.</p>
+        <div class="pri-grid">
+          ${column("recruiters", "Recruiters", "Talent and recruiting people.")}
+          ${column("others", "Others", "Hiring managers. Leave empty to skip this list.")}
+        </div>
+        <div class="pri-foot">
+          <button id="savePri" class="btn" type="button">Save priorities</button>
+          <span id="priMsg" class="sub"></span>
+        </div>`;
+      $("priDrawer").classList.add("open");
+      $("priBack").classList.add("open");
+    }
+
+    async function openPriorities() {
+      STATE.priorities = await getJSON("/api/priorities");
+      renderPriorities();
+    }
+
+    function closePriorities() {
+      STATE.priorities = null;
+      $("priDrawer").classList.remove("open");
+      $("priBack").classList.remove("open");
+      $("priDrawer").innerHTML = "";
+    }
+
+    async function savePriorities() {
+      readPrioritiesForm();
+      const doc = STATE.priorities;
+      const res = await fetch("/api/priorities", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ recruiters: doc.recruiters, others: doc.others }),
+      });
+      const payload = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        $("priMsg").textContent = payload.detail || "Could not save";
+        return;
+      }
+      STATE.priorities = payload;
+      renderPriorities();
+      $("priMsg").className = "sub saved";
+      $("priMsg").textContent = "Saved. The next discover uses this file.";
+      refresh();
+    }
+
+    async function exportQueue() {
+      const res = await fetch("/api/export/queue", { cache: "no-store" });
+      if (!res.ok) throw new Error(`${res.status} /api/export/queue`);
+      const blob = await res.blob();
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "linkedinify-queue.json";
+      link.click();
+      URL.revokeObjectURL(link.href);
+    }
+
+    async function importResults(file) {
+      let doc;
+      try {
+        doc = JSON.parse(await file.text());
+      } catch {
+        throw new Error("That file is not JSON.");
+      }
+      const res = await fetch("/api/import", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(doc),
+      });
+      const payload = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const detail = payload.detail || `${res.status} /api/import`;
+        throw new Error(typeof detail === "string" ? detail : JSON.stringify(detail));
+      }
+      const counts = payload.counts || {};
+      alert(`Imported. sent ${counts.sent || 0}, already ${counts.already || 0}, email ${counts.email || 0}, accepted ${counts.accepted || 0}`);
+      refresh();
+    }
+
+    function renderPills() {
+      const o = STATE.overview || {};
+      $("modePill").className = `pill ${o.dry_run ? "dry" : "live"}`;
+      $("modePill").innerHTML = o.dry_run ? "<b>DRY RUN</b> no live sends" : "<b>LIVE</b> sending enabled";
+      $("circuitPill").className = `pill ${o.circuit_open ? "danger" : "ok"}`;
+      $("circuitPill").innerHTML = o.circuit_open
+        ? `<b>Circuit open</b> ${esc(o.circuit_reason || "paused")}`
+        : "<b>Circuit closed</b>";
+      $("refreshPill").innerHTML = `Updated <b>${fmtTime(new Date().toISOString())}</b>`;
+      $("autoBtn").className = `toggle ${STATE.auto ? "on" : ""}`;
+    }
+
+    function card(k, v, s, bar) {
+      return `<article class="card"><div class="k">${k}</div><div class="v">${v}</div>${s ? `<div class="s">${s}</div>` : ""}${bar || ""}</article>`;
+    }
+    function meter(n, d) {
+      const p = pct(n, d);
+      const cls = p >= 100 ? "full" : p >= 70 ? "warn" : "";
+      return `<div class="bar ${cls}"><i style="width:${p}%"></i></div>`;
+    }
+
+    function renderCards() {
+      const o = STATE.overview || {};
+      $("cards").innerHTML = [
+        card("Sent this week", `${o.sent_week ?? 0} <small>/ ${o.weekly_cap ?? "—"}</small>`, `${o.remaining_week ?? 0} remaining · ${o.sent_total || 0} lifetime`, meter(o.sent_week || 0, o.weekly_cap || 1)),
+        card("Notes this month", `${o.notes_used ?? 0} <small>/ ${o.notes_cap ?? 3}</small>`, `${o.notes_remaining ?? 0} left · attach at score ≥ ${o.note_score_threshold ?? 70}`, meter(o.notes_used || 0, o.notes_cap || 3)),
+        card("Last run", esc((o.last_run?.kind || "—").replace("send.", "").replace("discover.", "")), `${esc(o.last_run?.stop_reason || "finished")} · ${fmtTime(o.last_run?.ended_at || o.last_run?.started_at)}`),
+      ].join("");
+    }
+
+    function renderGrowth() {
+      const series = (STATE.overview && STATE.overview.network_growth) || [];
+      const last = series.length ? Number(series[series.length - 1].accepted) || 0 : 0;
+      const first = series.length ? Number(series[0].accepted) || 0 : 0;
+      const delta = last - first;
+      const max = Math.max(1, ...series.map((point) => Number(point.accepted) || 0));
+      const bars = series.map((point) => {
+        const n = Number(point.accepted) || 0;
+        const h = Math.max(4, Math.round((n / max) * 100));
+        return `<span title="${esc(point.day)}: ${n} total · +${Number(point.new) || 0} new"><i style="height:${h}%"></i></span>`;
+      }).join("");
+      const start = series[0]?.day || "";
+      const end = series[series.length - 1]?.day || "";
+      const startLabel = (STATE.overview && STATE.overview.program_start) || start;
+      $("growth").innerHTML = `
+        <div class="growth-head">
+          <h2>New connections</h2>
+          <div><span class="total">${last}</span> <span class="delta">${delta >= 0 ? "+" : ""}${delta} in chart window · since ${esc(startLabel)}</span></div>
+        </div>
+        <p class="growth-note">Counts LinkedIn 1st-degree adds since program start (your live connections list). Request sent rows flip to Accepted when they show up there.</p>
+        <div class="bars">${bars || ""}</div>
+        <div class="axis"><span>${esc(start)}</span><span>${esc(end)}</span></div>`;
+    }
+
+    function parseISO(iso) {
+      const [y, m, d] = String(iso || "").split("-").map(Number);
+      return new Date(Date.UTC(y || 1970, (m || 1) - 1, d || 1));
+    }
+    function isoOf(date) {
+      return date.toISOString().slice(0, 10);
+    }
+    function addDays(date, n) {
+      return new Date(date.getTime() + n * 86400000);
+    }
+    function messageBuckets(daily, range, todayIso) {
+      const today = parseISO(todayIso);
+      const countOn = (iso) => Number(daily[iso]) || 0;
+      if (range === "days") {
+        const buckets = [];
+        for (let i = 59; i >= 0; i--) {
+          const day = addDays(today, -i);
+          const label = isoOf(day);
+          buckets.push({ label, count: countOn(label) });
+        }
+        return buckets;
+      }
+      if (range === "weeks") {
+        const weekday = today.getUTCDay();
+        const mondayOffset = weekday === 0 ? -6 : 1 - weekday;
+        const thisWeek = addDays(today, mondayOffset);
+        const buckets = [];
+        for (let i = 15; i >= 0; i--) {
+          const start = addDays(thisWeek, -7 * i);
+          let count = 0;
+          for (let k = 0; k < 7; k++) count += countOn(isoOf(addDays(start, k)));
+          buckets.push({ label: isoOf(start), count });
+        }
+        return buckets;
+      }
+      const buckets = [];
+      for (let i = 11; i >= 0; i--) {
+        const start = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - i, 1));
+        const next = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + 1, 1));
+        let count = 0;
+        for (let cursor = new Date(start); cursor < next; cursor = addDays(cursor, 1)) {
+          count += countOn(isoOf(cursor));
+        }
+        const label = start.toLocaleString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
+        buckets.push({ label, count });
+      }
+      return buckets;
+    }
+
+    function renderMessages() {
+      const daily = (STATE.overview && STATE.overview.message_inbound) || {};
+      const range = STATE.messageRange || "months";
+      const todayIso = (STATE.overview && STATE.overview.today) || new Date().toISOString().slice(0, 10);
+      const buckets = messageBuckets(daily, range, todayIso);
+      const total = buckets.reduce((sum, bucket) => sum + bucket.count, 0);
+      const max = Math.max(1, ...buckets.map((bucket) => bucket.count));
+      const bars = buckets.map((bucket) => {
+        const h = bucket.count ? Math.max(4, Math.round((bucket.count / max) * 100)) : 2;
+        return `<span title="${esc(bucket.label)}: ${bucket.count}"><i style="height:${h}%"></i></span>`;
+      }).join("");
+      const toggles = [["months", "Months"], ["weeks", "Weeks"], ["days", "Days"]].map(([id, label]) =>
+        `<button class="chip ${range === id ? "active" : ""}" data-k="messageRange" data-v="${id}">${label}</button>`
+      ).join("");
+      const start = buckets[0]?.label || "";
+      const end = buckets[buckets.length - 1]?.label || "";
+      $("messages").innerHTML = `
+        <div class="growth-head">
+          <h2>Inbound messages</h2>
+          <div><span class="total">${total}</span> <span class="delta">started by someone else · ${esc(range)}</span></div>
+        </div>
+        <p class="growth-note">New LinkedIn threads where the other person sent the first message. Months, weeks, and days count starts in that bucket.</p>
+        <div class="chiprow" style="margin-bottom:8px">${toggles}</div>
+        <div class="bars">${bars}</div>
+        <div class="axis"><span>${esc(start)}</span><span>${esc(end)}</span></div>`;
+    }
+
+    function chips(el, items, current, key) {
+      el.innerHTML = items.map(([id, label]) =>
+        `<button class="chip ${current === id ? "active" : ""}" data-k="${key}" data-v="${id}">${label}</button>`
+      ).join("");
+    }
+
+    function metricValue(lead, key) {
+      const scores = lead.scores || {};
+      return Number(scores[key]) || 0;
+    }
+
+    function renderMetricChips() {
+      $("metricChips").innerHTML = METRIC_FILTERS.map(([id, label]) =>
+        `<button class="chip ${STATE.metrics.includes(id) ? "active" : ""}" data-k="metric" data-v="${id}">${label}</button>`
+      ).join("");
+    }
+
+    function filtered() {
+      const q = STATE.q.trim().toLowerCase();
+      const group = STATUS_GROUPS[STATE.status];
+      return STATE.leads.filter((lead) => {
+        if (STATE.hideFixtures && lead.fixture) return false;
+        if (STATE.tier !== "all" && lead.tier !== STATE.tier) return false;
+        if (group && !group.includes(lead.status)) return false;
+        if (STATE.metrics.length && STATE.metrics.some((key) => metricValue(lead, key) <= 0)) return false;
+        if (!q) return true;
+        const blob = [lead.name, lead.title, lead.company, lead.location, lead.username, lead.source, lead.rationale, lead.status]
+          .join(" ").toLowerCase();
+        return blob.includes(q);
+      }).sort((a, b) => {
+        if (STATE.metrics.length) {
+          for (const key of STATE.metrics) {
+            const diff = metricValue(b, key) - metricValue(a, key);
+            if (diff) return diff;
+          }
+          return (Number(b.composite) || 0) - (Number(a.composite) || 0);
+        }
+        const { key, dir } = STATE.sort;
+        const av = a[key] ?? "";
+        const bv = b[key] ?? "";
+        const cmp = (typeof av === "number" || typeof bv === "number")
+          ? (Number(av) || 0) - (Number(bv) || 0)
+          : String(av).localeCompare(String(bv));
+        return dir === "asc" ? cmp : -cmp;
+      });
+    }
+
+    function renderTable() {
+      const rows = filtered();
+      $("countHint").textContent = `${rows.length} of ${STATE.leads.length} leads`;
+      if (!rows.length) {
+        $("tableWrap").innerHTML = `<div class="empty">No leads match these filters.</div>`;
+        return;
+      }
+      const th = (key, label, cls = "") =>
+        `<th class="${cls}" data-sort="${key}">${label}${STATE.sort.key === key ? (STATE.sort.dir === "desc" ? " ↓" : " ↑") : ""}</th>`;
+      $("tableWrap").innerHTML = `<div class="table-scroll"><table>
+        <thead><tr>
+          ${th("id", "ID")}
+          ${th("name", "Recruiter")}
+          ${th("company", "Company")}
+          ${th("location", "Location", "hide-sm")}
+          ${th("tier", "Tier")}
+          ${th("composite", "Score")}
+          ${th("status", "Status")}
+          ${th("source", "Source", "hide-sm")}
+          ${th("updated_at", "Updated")}
+        </tr></thead>
+        <tbody>${rows.map((lead) => `
+          <tr class="lead ${STATE.selected === lead.id ? "selected" : ""}" data-id="${lead.id}" role="button" tabindex="0">
+            <td class="mono nowrap">${lead.id}</td>
+            <td>
+              <div class="who">${esc(lead.name || lead.username || "Unknown")}</div>
+              <div class="sub">${esc(lead.title || lead.username || "—")}</div>
+            </td>
+            <td>
+              <div>${esc(lead.company || "—")}</div>
+              <div class="sub">${esc(lead.company_type || "")}</div>
+            </td>
+            <td class="hide-sm">${esc(pretty(lead.location))}</td>
+            <td class="nowrap">${lead.tier ? `<span class="tier t-${esc(lead.tier)}">${esc(lead.tier)}</span>` : "—"}</td>
+            <td class="nowrap"><b>${Math.round(lead.composite || 0)}</b>${lead.would_attach_note || lead.note_sent ? ` <span class="note-dot">${lead.note_sent ? "note sent" : "note"}</span>` : ""}</td>
+            <td class="nowrap"><span class="${statusClass(lead.status)}">${esc(statusLabel(lead.status))}</span></td>
+            <td class="hide-sm"><div>${esc(lead.source || "—")}</div><div class="sub" title="${esc(lead.source_detail || "")}">${esc((lead.source_detail || "").slice(0, 48))}</div></td>
+            <td class="sub nowrap">${fmtTime(lead.updated_at)}<div>${esc(lead.last_event?.action || "")}</div></td>
+          </tr>`).join("")}
+        </tbody>
+      </table></div>`;
+    }
+
+    function renderSide() {
+      const o = STATE.overview || {};
+      const next = o.next_sends || [];
+      $("nextSends").innerHTML = next.length ? next.map((item) => `
+        <a class="next-item" href="#" data-open="${item.lead_id}">
+          <div class="who">#${item.lead_id} · ${esc(item.username || "")}</div>
+          <div class="sub">tier ${esc(item.tier || "?")} · score ${Math.round(item.composite || 0)} · ${item.attach_note ? "with note" : "blank invite"}</div>
+        </a>`).join("") : `<div class="empty">Queue is empty — nothing planned until the next discover.</div>`;
+
+      const runs = o.recent_runs || [];
+      $("runs").innerHTML = runs.length ? runs.map((run) => `
+        <div class="ev">
+          <div class="act">${esc(run.kind)}</div>
+          <div class="sub">${run.sent_count || 0} sent · ${run.discovered_count || 0} discovered · ${esc(run.stop_reason || "ok")}</div>
+          <time>${fmtTime(run.ended_at || run.started_at)}</time>
+        </div>`).join("") : `<div class="empty">No runs yet.</div>`;
+
+      $("activity").innerHTML = STATE.events.length ? STATE.events.slice(0, 14).map((ev) => `
+        <a class="ev" href="#" data-open="${ev.lead_id || ""}">
+          <div class="act">${esc(ev.action)}${ev.lead_id ? ` · #${ev.lead_id}` : ""}</div>
+          <div class="sub">${esc(eventBlurb(ev))}</div>
+          <time>${fmtTime(ev.timestamp, true)}</time>
+        </a>`).join("") : `<div class="empty">No events yet.</div>`;
+    }
+
+    function scoreRows(scores) {
+      const keys = ["atlanta", "remote", "coastal", "tech_leadership", "government", "enterprise", "agency", "composite"];
+      return keys.filter((k) => scores && scores[k] != null).map((k) => {
+        const n = Number(scores[k] || 0);
+        const max = k === "composite" ? 100 : 35;
+        return `<div class="score-row"><span>${SCORE_LABELS[k] || k}</span><div class="bar"><i style="width:${pct(n, max)}%"></i></div><em>${Math.round(n)}</em></div>`;
+      }).join("");
+    }
+
+    function tagGroup(matched) {
+      if (!matched || !Object.keys(matched).length) return "";
+      return Object.entries(matched).filter(([, v]) => v && v.length).map(([k, vals]) =>
+        `<div style="margin-top:8px"><div class="k" style="color:var(--faint);font-size:11px;text-transform:uppercase">${esc(k)}</div><div class="tags">${vals.map((v) => `<span class="tag">${esc(v)}</span>`).join("")}</div></div>`
+      ).join("");
+    }
+
+    function eventBlock(ev) {
+      const extra = [];
+      if (ev.payload) extra.push(`<pre class="json mono">${esc(JSON.stringify(ev.payload, null, 2))}</pre>`);
+      if (ev.mcp_response) extra.push(`<pre class="json mono">${esc(typeof ev.mcp_response === "string" ? ev.mcp_response : JSON.stringify(ev.mcp_response, null, 2))}</pre>`);
+      return `<div class="ev">
+        <div class="act">${esc(ev.action)}${ev.mcp_tool ? ` · ${esc(ev.mcp_tool)}` : ""}</div>
+        <time>${fmtTime(ev.timestamp, true)}</time>
+        ${extra.join("")}
+      </div>`;
+    }
+
+    async function openLead(id) {
+      if (!id) return;
+      STATE.selected = Number(id);
+      renderTable();
+      $("drawer").innerHTML = `<p class="sub">Loading lead #${esc(id)}…</p>`;
+      $("drawer").classList.add("open");
+      $("drawerBack").classList.add("open");
+      try {
+        const lead = await getJSON(`/api/leads/${id}`);
+        const url = lead.linkedin_url || (lead.username ? `https://www.linkedin.com/in/${lead.username}` : "");
+        const sendCount = (lead.events || []).filter((ev) => String(ev.action || "").startsWith("send")).length;
+        $("drawer").innerHTML = `
+          <div class="drawer-head">
+            <div>
+              <h2>Lead #${lead.id}</h2>
+              <div class="who" style="font-size:22px;margin-top:6px">${esc(lead.name || lead.username || "Unknown")}</div>
+              <div class="sub">${esc(lead.title || "—")}${lead.company ? " · " + esc(lead.company) : ""}</div>
+            </div>
+            <button class="x" type="button" id="closeDrawer">Close</button>
+          </div>
+          <p style="margin:12px 0">
+            <span class="${statusClass(lead.status)}">${esc(statusLabel(lead.status))}</span>
+            ${lead.tier ? `<span class="tier t-${esc(lead.tier)}">${esc(lead.tier)}</span>` : ""}
+            ${lead.fixture ? `<span class="pill">fixture</span>` : ""}
+            ${url ? `<a href="${esc(url)}" target="_blank" rel="noreferrer">Open LinkedIn ↗</a>` : ""}
+          </p>
+          <div class="meta-grid">
+            <div class="kv"><div class="k">Username</div><div class="v mono">${esc(lead.username || "—")}</div></div>
+            <div class="kv"><div class="k">Degree</div><div class="v">${esc(pretty(lead.degree))}</div></div>
+            <div class="kv"><div class="k">Location</div><div class="v">${esc(pretty(lead.location))}</div></div>
+            <div class="kv"><div class="k">Company type</div><div class="v">${esc(pretty(lead.company_type))}</div></div>
+            <div class="kv"><div class="k">Source</div><div class="v">${esc(pretty(lead.source))}<div class="sub">${esc(pretty(lead.source_detail))}</div></div></div>
+            <div class="kv"><div class="k">Score / note</div><div class="v">${Math.round(lead.composite || 0)} · ${lead.note_sent ? "note already sent" : lead.would_attach_note ? "would attach note" : "blank invite"}</div></div>
+            <div class="kv"><div class="k">Created</div><div class="v">${fmtTime(lead.created_at)}</div></div>
+            <div class="kv"><div class="k">Updated</div><div class="v">${fmtTime(lead.updated_at, true)}</div></div>
+            <div class="kv"><div class="k">Send attempts</div><div class="v">${sendCount}</div></div>
+            <div class="kv"><div class="k">Last action</div><div class="v">${esc(lead.last_event?.action || "—")}</div></div>
+          </div>
+          <h2>Why this person</h2>
+          <div class="rationale">${esc(lead.rationale || "No rationale stored.")}</div>
+          <h2>Score breakdown</h2>
+          <div class="score">${scoreRows(lead.scores)}</div>
+          ${tagGroup(lead.matched)}
+          ${lead.note_preview ? `<h2 style="margin-top:16px">Connection note</h2><div class="note-box">${esc(lead.note_preview)}</div>` : ""}
+          <h2 style="margin-top:16px">Event timeline</h2>
+          <div class="timeline">${(lead.events || []).length ? lead.events.map(eventBlock).join("") : `<div class="empty">No events for this lead.</div>`}</div>
+        `;
+      } catch (err) {
+        $("drawer").innerHTML = `<p class="err">${esc(err.message)}</p><button class="x" id="closeDrawer">Close</button>`;
+      }
+    }
+
+    function closeDrawer() {
+      STATE.selected = null;
+      $("drawer").classList.remove("open");
+      $("drawerBack").classList.remove("open");
+      renderTable();
+    }
+
+    async function refresh() {
+      try {
+        const [overview, leads, events] = await Promise.all([
+          getJSON("/api/overview"),
+          getJSON("/api/leads"),
+          getJSON("/api/events?limit=40"),
+        ]);
+        STATE.overview = overview;
+        STATE.leads = leads;
+        STATE.events = events;
+        const paint = (fn) => {
+          try { fn(); }
+          catch (err) { console.error(fn.name || "render", err); }
+        };
+        paint(renderIdentity);
+        paint(renderPills);
+        paint(renderCards);
+        paint(renderGrowth);
+        paint(renderMessages);
+        paint(() => {
+          chips($("statusChips"), [["all","All"],["queued","Queued"],["pending","Request sent"],["accepted","Accepted"],["already_connected","Already connected"],["failed","Failed"],["skipped","Skipped"]], STATE.status, "status");
+          chips($("tierChips"), [["all","Any tier"],["A","A"],["B","B"],["C","C"]], STATE.tier, "tier");
+          renderMetricChips();
+        });
+        try { renderTable(); }
+        catch (err) {
+          $("tableWrap").innerHTML = `<div class="err">Lead table failed: ${esc(err.message)}</div>`;
+        }
+        paint(renderSide);
+      } catch (err) {
+        $("tableWrap").innerHTML = `<div class="err">Could not load dashboard: ${esc(err.message)}</div>`;
+      }
+    }
+
+    function schedule() {
+      clearInterval(STATE.timer);
+      if (STATE.auto) STATE.timer = setInterval(refresh, 15000);
+    }
+
+    document.addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (chip) {
+        if (chip.dataset.k === "metric") {
+          const key = chip.dataset.v;
+          const idx = STATE.metrics.indexOf(key);
+          if (idx >= 0) STATE.metrics.splice(idx, 1);
+          else STATE.metrics.push(key);
+          renderMetricChips();
+          renderTable();
+          return;
+        }
+        if (chip.dataset.k === "messageRange") {
+          STATE.messageRange = chip.dataset.v;
+          renderMessages();
+          return;
+        }
+        STATE[chip.dataset.k] = chip.dataset.v;
+        renderTable();
+        chips($("statusChips"), [["all","All"],["queued","Queued"],["pending","Request sent"],["accepted","Accepted"],["already_connected","Already connected"],["failed","Failed"],["skipped","Skipped"]], STATE.status, "status");
+        chips($("tierChips"), [["all","Any tier"],["A","A"],["B","B"],["C","C"]], STATE.tier, "tier");
+        renderMetricChips();
+        return;
+      }
+      const sort = e.target.closest("[data-sort]");
+      if (sort) {
+        const key = sort.dataset.sort;
+        STATE.sort = { key, dir: STATE.sort.key === key && STATE.sort.dir === "desc" ? "asc" : "desc" };
+        renderTable();
+        return;
+      }
+      const row = e.target.closest("tr.lead");
+      if (row) { openLead(row.dataset.id); return; }
+      const open = e.target.closest("[data-open]");
+      if (open) { e.preventDefault(); openLead(open.dataset.open); return; }
+      if (e.target.id === "closeDrawer" || e.target.id === "drawerBack") closeDrawer();
+      if (e.target.id === "exportBtn") { exportQueue().catch((err) => alert(err.message)); return; }
+      if (e.target.id === "importBtn") { $("importFile").click(); return; }
+      if (e.target.id === "prioritiesBtn") { openPriorities().catch((err) => alert(err.message)); return; }
+      if (e.target.id === "closePri" || e.target.id === "priBack") { closePriorities(); return; }
+      if (e.target.id === "savePri") { savePriorities().catch((err) => alert(err.message)); return; }
+      const add = e.target.closest("[data-add]");
+      if (add && STATE.priorities) {
+        readPrioritiesForm();
+        STATE.priorities[add.dataset.add].traits.push("");
+        renderPriorities();
+        return;
+      }
+      const drop = e.target.closest("[data-drop]");
+      if (drop && STATE.priorities) {
+        readPrioritiesForm();
+        STATE.priorities[drop.dataset.drop].traits.splice(Number(drop.dataset.i), 1);
+        renderPriorities();
+        return;
+      }
+      const move = e.target.closest("[data-move]");
+      if (move && STATE.priorities) {
+        readPrioritiesForm();
+        const list = STATE.priorities[move.dataset.move].traits;
+        const index = Number(move.dataset.i);
+        const next = index + Number(move.dataset.dir);
+        if (next >= 0 && next < list.length) {
+          const swapped = list[index];
+          list[index] = list[next];
+          list[next] = swapped;
+        }
+        renderPriorities();
+        return;
+      }
+      if (e.target.id === "autoBtn") {
+        STATE.auto = !STATE.auto;
+        schedule();
+        renderPills();
+      }
+    });
+    $("q").addEventListener("input", (e) => { STATE.q = e.target.value; renderTable(); });
+    $("hideFixtures").addEventListener("change", (e) => { STATE.hideFixtures = e.target.checked; renderTable(); });
+    $("importFile").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = "";
+      if (!file) return;
+      importResults(file).catch((err) => alert(err.message));
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "/" && document.activeElement !== $("q")) { e.preventDefault(); $("q").focus(); }
+      if (e.key === "Escape") { closePriorities(); closeDrawer(); }
+      const row = e.target.closest && e.target.closest("tr.lead");
+      if (row && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openLead(row.dataset.id); }
+    });
+
+    refresh();
+    schedule();
+  </script>
+</body>
+</html>

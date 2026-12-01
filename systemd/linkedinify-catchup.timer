@@ -1,0 +1,10 @@
+[Unit]
+Description=linkedinify catch-up while the user session is up
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=1h
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,6 @@
+[Unit]
+Description=linkedinify catch-up (discover when awake)
+
+[Service]
+Type=oneshot
+ExecStart=@BIN@ catch-up

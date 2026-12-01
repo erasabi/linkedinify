@@ -1,0 +1,10 @@
+[Unit]
+Description=linkedinify check which connection requests were accepted
+
+[Timer]
+OnCalendar=*-*-* 18:30:00
+Persistent=true
+RandomizedDelaySec=900
+
+[Install]
+WantedBy=timers.target

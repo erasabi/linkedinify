@@ -1,0 +1,233 @@
+# Example config. linkedinify init copies this to ~/.config/linkedinify/config.yaml.
+# Name, metro, keywords, priorities, and company seeds live only in that home file.
+
+profile:
+  name: ''
+  headline_keywords: []
+  home_metro: ''
+  home_region: ''
+targets:
+  tier_priority:
+  - A
+  - B
+  - C
+  atlanta_first: false
+  recruiter_title_tokens:
+  - recruiter
+  - talent acquisition
+  - talent partner
+  - sourcer
+  - recruiting manager
+  - recruitment manager
+  - recruitment
+  - recruiting
+  - executive recruiter
+  - lead recruiter
+  - senior recruiter
+  - technical recruiter
+  - corporate recruiter
+  - staffing
+  - talent scout
+  - head of talent
+  - director of talent
+  - vp of talent
+  - ta partner
+  - talent specialist
+  - talent sourcer
+  - recruiting coordinator
+  - technical recruiting
+  frontend_keywords:
+  - react
+  - typescript
+  - pwa
+  - frontend
+  - front-end
+  - front end
+  - ui engineer
+  fullstack_cloud_keywords:
+  - aws
+  - gcp
+  - google cloud
+  - fullstack
+  - full-stack
+  - full stack
+  - cloud
+  - microservices
+  - platform
+  senior_keywords:
+  - senior
+  - staff
+  - principal
+  - software engineer
+  - swe
+  tech_leadership_keywords:
+  - software engineer
+  - engineering manager
+  - tech manager
+  - director
+  - sales engineer
+  - technical leadership
+  - hiring manager
+  atlanta_keywords: []
+  remote_keywords:
+  - remote
+  - work from home
+  - wfh
+  - distributed
+  coastal_keywords:
+  - new york
+  - nyc
+  - miami
+  - los angeles
+  - la,
+  government_keywords:
+  - government
+  - federal
+  - public sector
+  - clearance
+  - cleared
+  enterprise_keywords:
+  - fortune 500
+  - fortune 100
+  - enterprise
+  - best places to work
+  - public company
+  startup_keywords:
+  - startup
+  - start-up
+  - series a
+  - seed round
+  - seed-stage
+  cybersecurity_keywords:
+  - cybersecurity
+  - ciso
+  - information security
+  - security engineer
+  - ai security
+  - ai cybersecurity
+  ai_tool_keywords:
+  - cursor
+  - claude
+  - anthropic
+  - claude code
+  community_keywords:
+  - jewish
+  - hillel
+  - jewish federation
+  southeast_keywords:
+  - tennessee
+  - north carolina
+  - south carolina
+  - alabama
+  - florida
+  - nashville
+  - charlotte
+  - raleigh
+  others_title_tokens: []
+  agency_tokens:
+  - staffing
+  - motion recruitment
+  - tek systems
+  - teksystems
+  - optomi
+  - insight global
+  - robert half
+  - kforce
+  - aerotek
+  - brooksource
+  - apex systems
+  - randstad
+  - cybercoders
+  - jobot
+  - eliassen
+  - vaco
+  - mondo
+  - beacon hill
+  - addison group
+  - experis
+  - akkodis
+  - hays
+  - riviera
+  - true search
+  - hunt club
+scoring:
+  atlanta_weight: 32
+  remote_weight: 22
+  coastal_weight: 12
+  southeast_weight: 8
+  frontend_per_hit: 4
+  frontend_cap: 8
+  fullstack_per_hit: 4
+  fullstack_cap: 8
+  tech_leadership_per_hit: 10
+  tech_leadership_cap: 24
+  government_bonus: 12
+  enterprise_bonus: 10
+  trait_bonus: 6
+  cyber_per_hit: 12
+  cyber_cap: 24
+  ai_tools_bonus: 10
+  community_bonus: 8
+  startup_penalty: 12
+  broad_senior_recruiter: 8
+  generic_recruiter: 6
+  agency_bonus: 6
+  frontend_tier_threshold: 12
+  fullstack_tier_threshold: 10
+  tech_leadership_tier_threshold: 8
+  name_origin_factor: 0.25
+  note_score_threshold: 70
+limits:
+  week_1_daily_cap: 8
+  ramp_daily_cap: 8
+  weekly_hard_stop: 70
+  notes_per_month: 3
+  consecutive_failure_limit: 3
+  circuit_breaker_hours: 48
+  jitter_seconds_min: 45
+  jitter_seconds_max: 120
+  min_acceptance_rate_to_ramp: 0.25
+  never_parallelize: true
+reconcile:
+  max_profiles_per_run: 30
+  min_hours_between_runs: 12
+discovery:
+  priorities_file: ~/.config/linkedinify/queries/search_priorities.txt
+  section_order:
+  - recruiters
+  - others
+  location_terms: []
+  seed_files:
+  - ~/.config/linkedinify/seeds/staffing_companies.json
+  search_location: ''
+  search_network:
+  - S
+  - O
+  enrich_sections: experience,skills
+  weekly_new_target: 100
+  queries_per_run: 4
+  max_search_results_per_query: 15
+  max_enrich_per_run: 25
+  sidebar_max_profiles: 20
+  catch_up_hours: 12
+mcp:
+  command: scripts/mcp-linkedin.sh
+  args: []
+  env:
+    UV_HTTP_TIMEOUT: '300'
+    AUTO_IMPORT_FROM_BROWSER: 'false'
+    LOG_LEVEL: ERROR
+    FASTMCP_SHOW_SERVER_BANNER: 'false'
+    FASTMCP_LOG_LEVEL: ERROR
+  user_data_dir: ~/.linkedin-mcp/profile
+  tool_timeout_seconds: 180
+  lock_wait_seconds: 900
+dashboard:
+  host: 127.0.0.1
+  port: 8766
+paths:
+  db: data/linkedinify.db
+  log: data/logs/agent.jsonl
+  reports_dir: reports
+enabled_tools:
+- network-manager

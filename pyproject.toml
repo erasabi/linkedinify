@@ -1,0 +1,41 @@
+[project]
+name = "linkedinify"
+version = "1.0.0"
+description = "Discover and score LinkedIn leads. Connection requests are sent manually."
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Elan Rasabi" }]
+license = { text = "MIT" }
+dependencies = [
+    "click>=8.1",
+    "fastapi>=0.115",
+    "mcp>=1.28",
+    "python-dotenv>=1.0",
+    "pyyaml>=6.0",
+    "rich>=13.0",
+    "uvicorn>=0.32",
+]
+
+[project.optional-dependencies]
+dev = [
+    "httpx>=0.27",
+    "pytest>=8.0",
+]
+
+[project.scripts]
+linkedinify = "linkedinify.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+linkedinify = ["static/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"

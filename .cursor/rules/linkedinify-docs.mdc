@@ -1,0 +1,42 @@
+---
+description: linkedinify context — read 00_docs/ before acting; keep docs in sync with changes
+alwaysApply: true
+---
+
+# linkedinify documentation
+
+This repo is **linkedinify**: one install discovers and scores LinkedIn leads for one person. `network-manager` is the tool that owns discover, score, queue, and connect. Connection requests are sent manually.
+
+## Before completing any task
+
+1. Read `00_docs/README.md` for the overview and topic index.
+2. Read the topic doc that matches the work:
+   - `docs/getting-started.md` — first install
+   - `docs/usage.md` — everyday commands
+   - `docs/features.md` — what the app does
+   - `.skillshare/skills/linkedinify-setup/SKILL.md` — agent-run first install
+   - `00_docs/setup.md` — services after init
+   - `00_docs/architecture.md` — stack and data flow
+   - `00_docs/access-and-networking.md` — dashboard bind
+   - `00_docs/folder-layout.md` — repo paths and the home config
+   - `00_docs/maintenance.md` — routine ops, logs, timers
+   - `00_docs/troubleshooting.md` — failures
+   - `docs/mcp-session.md` — MCP login
+   - `docs/limits-and-risk.md` — caps
+3. Person config, priorities, seeds, and profile drafts live in `~/.config/linkedinify/`. Do not commit them. Do not add deploy manifests, host names, or operator env files to the repo.
+
+## Keep docs in sync
+
+When your changes affect behavior, paths, commands, flags, timers, services, env vars, or install steps, **update `00_docs/` in the same task**.
+
+| Change touches… | Update… |
+|-----------------|---------|
+| Install, init, or first-run docs | `docs/getting-started.md`, `00_docs/setup.md`, `.skillshare/skills/linkedinify-setup/SKILL.md` |
+| Everyday commands or feature list | `docs/usage.md`, `docs/features.md`, `README.md` |
+| Paths | `folder-layout.md` |
+| Dashboard bind | `access-and-networking.md` |
+| Routine ops, logs, timers | `maintenance.md` |
+| Failures | `troubleshooting.md` |
+| MCP / login | `docs/mcp-session.md` |
+| Caps | `docs/limits-and-risk.md` |
+| A new tool | `architecture.md`, `folder-layout.md`, and the README index |

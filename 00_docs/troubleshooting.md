@@ -1,0 +1,25 @@
+# Troubleshooting
+
+| Symptom | Likely cause | Fix |
+|---------|--------------|-----|
+| `uvx: command not found` | `~/.local/bin` not on PATH | `export PATH="$HOME/.local/bin:$PATH"` in the unit env (already set) and the login shell |
+| MCP “setup/authentication in progress” | First Chromium download | Wait; set `UV_HTTP_TIMEOUT=300`; retry |
+| Login window never appears over SSH | No DISPLAY | Use GNOME Remote Desktop / console, then `uvx mcp-server-linkedin@latest --login` |
+| `Missing X server or $DISPLAY` / headed Chromium dies | MCP launched headed on a display-less systemd session | Install `xvfb`; use `scripts/mcp-linkedin.sh` (Xvfb wrap). Restart send/discover units |
+| Tool says login window is open / `login_in_progress` | The saved browser profile does not match this machine | Complete `--login` once on a visible display. Copying a profile from another computer is often not enough. See [mcp-session.md](../docs/mcp-session.md) |
+| Live discover returns empty / auth errors | Session expired or never logged in | Re-run `--login` on the desktop |
+| Session discover finishes in ~30s with 0 people | Keywords too long, or public fallback | `linkedinify discover plan` should show one title per line. A short title plus your metro should return people |
+| Weekly limit / restriction text in events | LinkedIn cap or automation flag | Circuit breaker should pause; stop the unit and wait |
+| Dashboard port already in use | Another app on 8765 (or the chosen port) | Set `DASHBOARD_PORT` (8766 is the default) and restart `linkedinify-dashboard` |
+| Dashboard page stays on empty shells (mode / circuit / refresh never fill) | `dashboard.html` script failed to parse, so none of the API calls run. A `??` mixed with `\|\|` inside a `${...}` template does this, as does any other syntax error | `node --check` the `<script>` in `src/linkedinify/static/dashboard.html` (covered by `test_dashboard_script_parses`). Fix the script, redeploy, hard-refresh |
+| Dashboard 500 on `/api/leads` | A single lead blew up while building the note preview (blank `name` used to do this) | `default_note` ignores a missing name, and `/api/leads` keeps the row if note planning fails. Redeploy and `systemctl --user restart linkedinify-dashboard` |
+| Dashboard 500 `dashboard.html missing` | Stale `linkedin-agent dashboard` process after the package renamed to `linkedinify` | `systemctl --user disable --now linkedin-agent-dashboard`; `systemctl --user restart linkedinify-dashboard` |
+| Dashboard page empty / connection refused | Unit down, UFW, or bound to loopback | `systemctl --user status linkedinify-dashboard`; allow the dashboard port on the LAN; use `DASHBOARD_HOST=0.0.0.0` if you browse from another machine |
+| Dashboard **New connections** stuck far below LinkedIn | Reconcile used to spend its daily cap on junk-name queued rows, so **Request sent** never flipped to **Accepted**; the chart also only counted those accepts | Reconcile now checks pending only. Refresh totals from the live connections list (`linkedin_growth_days`) and `linkedinify queue apply --accepted` for 1st-degree Request sent rows. Redeploy, restart the dashboard, hard-refresh |
+| Dashboard looks stale after deploy | Old HTML cached or unit still running previous code | Hard-refresh the browser; `systemctl --user restart linkedinify-dashboard` |
+| Inbound messages chart stays empty | `linkedinify messages sync` could not read `~/.linkedin-mcp/profile` cookies, or no inbound threads were stored | `linkedinify messages sync` on the host. If the profile cookies cannot be decrypted, `linkedinify messages import` a `[{id, started_on}]` file and restart is not required (the dashboard reads the DB on refresh) |
+| Recruiter scores did not drop after the name-origin weight | Stored composites are not rewritten by discover | `linkedinify rescore-names` once. It multiplies recruiter composites by `scoring.name_origin_factor` (0.25) and leaves hiring-leader rows alone |
+| Unit inactive after reboot | User linger off | `loginctl enable-linger "$USER"` |
+| Discover timer shows no NEXT / `discover.service` stuck in `activating` for hours | Hung MCP/Chromium or `uvx` install text on MCP stdout | `systemctl --user stop linkedinify-discover.service` (or `kill` if needed). `scripts/mcp-linkedin.sh` uses `uv tool install` plus a direct binary, MCP `tool_timeout_seconds`, and `RuntimeMaxSec` on the discover unit. Check `journalctl --user -u linkedinify-discover` |
+| `Failed to parse JSONRPC` / FastMCP box-drawing or `[date] INFO` lines on the MCP pipe / discover runs finish in seconds with `discovered: 0` | FastMCP 4.2.x prints a Rich banner and INFO logs on **stdout** | `scripts/mcp-linkedin.sh` pins **4.28.0**, sets `FASTMCP_SHOW_SERVER_BANNER=false`, and passes `--log-level ERROR`. Confirm with `python scripts/mcp-stdio-smoke.py` |
+| `linkedin-mcp: timed out waiting for browser session lock` | Send and discover both need MCP | Normal under contention; retry. If persistent, stop the other unit or kill orphaned `mcp-server-linkedin` / Xvfb children |

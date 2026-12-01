@@ -1,0 +1,26 @@
+# Roles on the section line (comma-separated). Numbered items = traits (1 = highest).
+# Test fixture — not an identity. Live file is ~/.config/linkedinify/queries/search_priorities.txt
+
+recruiters: technical recruiter, talent acquisition, technical sourcer, talent partner, recruiting manager, recruiter, IT recruiter, engineering recruiter, sourcer, staffing
+
+1 located or hiring for jobs in Atlanta or remote
+
+2 those who hire for technical or technical leadership roles, but could also be roles one hop from that like tech manager, director, or sales engineer
+
+3 recruiters for the mentioned roles:
+- for government jobs
+- for stable companies that have good reputations for taking care of employees
+- for companies that regularly post real jobs available
+
+4 recruiters that boost my reach to other recruiters
+
+5 recruiters from New York, Miami, or Los Angeles (only roles mentioned)
+
+others: engineering manager, hiring manager, director of engineering, VP of engineering, head of engineering, software engineering manager, technical program manager, principal engineer
+
+1 employed in Atlanta
+2 not from small companies or startups
+3 influential people in the cybersecurity space
+4 techinal roles working on Claude IDE or Cursor IDE
+5 legit technical folks in ai cybersecurity
+6 jewish people working in atlanta

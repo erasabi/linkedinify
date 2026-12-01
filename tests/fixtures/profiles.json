@@ -1,0 +1,65 @@
+[
+  {
+    "id": "a-atlanta-react",
+    "name": "Alex Rivera",
+    "title": "Technical Recruiter",
+    "company": "Motion Recruitment",
+    "location": "Atlanta, GA",
+    "degree": "S",
+    "headline_extra": "Hiring React TypeScript PWA engineers",
+    "posts": "Looking for senior React TypeScript PWA talent in Atlanta",
+    "expected_tier": "A",
+    "expected_skip": false
+  },
+  {
+    "id": "b-atlanta-aws",
+    "name": "Jordan Blake",
+    "title": "Talent Partner",
+    "company": "ServiceTitan",
+    "location": "Atlanta, Georgia",
+    "degree": "S",
+    "extra": "AWS fullstack GCP platform engineering hiring",
+    "expected_tier": "A",
+    "expected_skip": false
+  },
+  {
+    "id": "c-generic-dallas",
+    "name": "Chris Lee",
+    "title": "IT Recruiter",
+    "company": "Generic Staffing",
+    "location": "Dallas, TX",
+    "degree": "O",
+    "extra": "IT staffing for various roles",
+    "expected_tier": "C",
+    "expected_skip": false
+  },
+  {
+    "id": "skip-not-recruiter",
+    "name": "Dana Kim",
+    "title": "Senior Software Engineer",
+    "company": "Acme",
+    "location": "Atlanta, GA",
+    "degree": "S",
+    "extra": "React TypeScript AWS",
+    "expected_skip": true
+  },
+  {
+    "id": "skip-1st-degree",
+    "name": "Kyle Example",
+    "title": "Technical Recruiter",
+    "company": "Optomi",
+    "location": "Atlanta, GA",
+    "degree": "F",
+    "extra": "React TypeScript",
+    "expected_skip": true
+  },
+  {
+    "id": "skip-pending",
+    "name": "Riley Fox",
+    "title": "Technical Sourcer",
+    "company": "TEKsystems",
+    "location": "Atlanta, GA",
+    "degree": "pending",
+    "expected_skip": true
+  }
+]

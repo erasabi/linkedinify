@@ -1,0 +1,21 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.env
+data/
+reports/*.md
+!reports/.gitkeep
+*.db
+*.db-journal
+.DS_Store
+.linkedin-mcp-local/
+
+# This checkout's operator files. The product does not ship a deploy toolchain.
+/ops/
+/00_docs/local/

@@ -1,0 +1,9 @@
+# Format only — not targeting. Do not copy this as-is for discover.
+# Run: linkedinify priorities init
+#
+# recruiters: TITLE, TITLE
+# 1 located or hiring for jobs in CITY or remote
+# 2 those who hire for JOB_FAMILY roles
+#
+# others: TITLE, TITLE   (optional)
+# 1 employed in CITY
