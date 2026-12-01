@@ -38,7 +38,7 @@ One local web app. The Network page is the page this tool fills. Later tools get
 | Catch-up | Discover and reconcile when the machine is awake and the last discover is stale |
 | Send daemon | Installed unit only. Leave it disabled. Invites are manual |
 
-Linux uses systemd user units. macOS uses LaunchAgents for the dashboard and catch-up.
+Linux uses systemd user units. macOS uses LaunchAgents for the dashboard and catch-up. Windows uses Task Scheduler for the dashboard, hourly catch-up, and the two daily jobs.
 
 ## Caps
 

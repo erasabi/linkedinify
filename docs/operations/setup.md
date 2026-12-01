@@ -17,7 +17,7 @@ python3 -m venv .venv
 .venv/bin/linkedinify init
 ```
 
-`scripts/install-local.sh` does the same steps. `linkedinify init` writes `~/.config/linkedinify/` and installs the dashboard and timers for this operating system. It does not ask which mode to run. Linux gets user systemd units. macOS gets LaunchAgents for the dashboard and hourly catch-up.
+`scripts/install-local.sh` does the same steps. On Windows, `powershell -ExecutionPolicy Bypass -File scripts\install-local.ps1` creates `.venv\Scripts\linkedinify.exe` and runs init. `linkedinify init` writes the home config and installs the dashboard and timers for this operating system. It does not ask which mode to run. Linux gets user systemd units. macOS gets LaunchAgents for the dashboard and hourly catch-up. Windows gets current-user Task Scheduler jobs (no administrator prompt): dashboard at logon, hourly catch-up, daily discover, and daily reconcile. A line that says `written, not loaded` means the job file was written and `schtasks` refused it; fix that before relying on the timers.
 
 The home config holds the person's name, metro, headline keywords, search priorities, and staffing-company list. The repository example leaves those fields empty.
 
@@ -40,6 +40,6 @@ After init:
 | `linkedinify-catchup.timer` | Hourly discover when the session is up and the last run is stale |
 | `linkedinify.service` | Send daemon. Leave it disabled. Invites are manual. |
 
-On macOS, LaunchAgents cover the dashboard and catch-up. Daily discover and reconcile are the Linux timers; catch-up covers a machine that sleeps.
+On macOS, LaunchAgents cover the dashboard and catch-up. Daily discover and reconcile are the Linux timers; catch-up covers a machine that sleeps. On Windows, Task Scheduler runs all four: `linkedinify-dashboard`, `linkedinify-catchup`, `linkedinify-discover`, and `linkedinify-reconcile`. The send daemon stays off.
 
 Do not store LinkedIn passwords in config or `.env`.

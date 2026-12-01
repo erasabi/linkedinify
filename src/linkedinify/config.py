@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import re
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -107,8 +108,34 @@ def load_config(config_path: str | Path | None = None) -> AppConfig:
     )
 
 
+def config_home(platform_name: str | None = None) -> Path:
+    """Directory that holds the linkedinify config folder (not the folder itself)."""
+    override = os.environ.get("XDG_CONFIG_HOME")
+    if override:
+        return Path(override)
+    name = platform_name or sys.platform
+    if name == "win32":
+        return Path(os.environ.get("APPDATA", Path.home() / "AppData" / "Roaming"))
+    return Path.home() / ".config"
+
+
+def data_home(platform_name: str | None = None) -> Path:
+    """Directory that holds the linkedinify data folder (not the folder itself)."""
+    override = os.environ.get("XDG_DATA_HOME")
+    if override:
+        return Path(override)
+    name = platform_name or sys.platform
+    if name == "win32":
+        return Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local"))
+    return Path.home() / ".local" / "share"
+
+
 def xdg_config_dir() -> Path:
-    return Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "linkedinify"
+    return config_home() / "linkedinify"
+
+
+def xdg_data_dir() -> Path:
+    return data_home() / "linkedinify"
 
 
 def xdg_priorities_path() -> Path:

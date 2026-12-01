@@ -7,4 +7,6 @@ alwaysApply: false
 
 When the user asks to install, initialize, or do first-time setup, follow `.skillshare/skills/linkedinify-setup/SKILL.md` and `docs/guide/getting-started.md`.
 
+On Windows, follow the Windows steps in that skill. Do not use the bash paths or WSL.
+
 Leave LinkedIn login and `linkedinify priorities init` to the user. Do not invent a city, job, or password. Do not commit the home config or the session directory.

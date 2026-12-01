@@ -2,7 +2,8 @@
 
 | Symptom | Likely cause | Fix |
 |---------|--------------|-----|
-| `uvx: command not found` | `~/.local/bin` not on PATH | `export PATH="$HOME/.local/bin:$PATH"` in the unit env (already set) and the login shell |
+| `uvx: command not found` | `~/.local/bin` not on PATH | `export PATH="$HOME/.local/bin:$PATH"` in the unit env (already set) and the login shell. On Windows, install [uv](https://docs.astral.sh/uv/) and open a new terminal |
+| Init says `written, not loaded` | Task Scheduler or launchd rejected the job | Show that line and stop. On Windows, rerun `linkedinify init` in a normal user PowerShell (not an elevated mismatch). The task XML is under the data dir `tasks/` |
 | MCP “setup/authentication in progress” | First Chromium download | Wait; set `UV_HTTP_TIMEOUT=300`; retry |
 | Login window never appears over SSH | No DISPLAY | Use GNOME Remote Desktop / console, then `uvx mcp-server-linkedin@latest --login` |
 | `Missing X server or $DISPLAY` / headed Chromium dies | MCP launched headed on a display-less systemd session | Install `xvfb`; use `scripts/mcp-linkedin.sh` (Xvfb wrap). Restart send/discover units |

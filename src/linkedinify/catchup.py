@@ -2,22 +2,34 @@
 
 from __future__ import annotations
 
-import os
 import subprocess
+import sys
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
 from linkedinify.config import AppConfig
 from linkedinify.db import finish_run, session, start_run
+from linkedinify.session_lock import lock_is_held
 from linkedinify.tools.network_manager.discovery import discover_search, discover_seeds
 from linkedinify.mcp_client import LinkedInMcp
 from linkedinify.tools.network_manager.worker import reconcile_invites
 
 
+def battery_from_ac_line(status: int) -> bool | None:
+    """Map a Windows ACLineStatus byte. 0 is battery, 1 is AC, anything else is unknown."""
+    if status == 0:
+        return True
+    if status == 1:
+        return False
+    return None
+
+
 def on_battery() -> bool | None:
     """True/False when the OS can tell. None means unknown (proceed)."""
-    if os.uname().sysname == "Darwin":
+    if sys.platform == "win32":
+        return _windows_on_battery()
+    if sys.platform == "darwin":
         try:
             out = subprocess.check_output(["pmset", "-g", "batt"], text=True, stderr=subprocess.DEVNULL)
         except (OSError, subprocess.CalledProcessError):
@@ -50,23 +62,27 @@ def network_ok() -> bool:
         return False
 
 
+def _windows_on_battery() -> bool | None:
+    import ctypes
+
+    class SYSTEM_POWER_STATUS(ctypes.Structure):
+        _fields_ = [
+            ("ACLineStatus", ctypes.c_byte),
+            ("BatteryFlag", ctypes.c_byte),
+            ("BatteryLifePercent", ctypes.c_byte),
+            ("SystemStatusFlag", ctypes.c_byte),
+            ("BatteryLifeTime", ctypes.c_ulong),
+            ("BatteryFullLifeTime", ctypes.c_ulong),
+        ]
+
+    status = SYSTEM_POWER_STATUS()
+    if not ctypes.windll.kernel32.GetSystemPowerStatus(ctypes.byref(status)):
+        return None
+    return battery_from_ac_line(int(status.ACLineStatus))
+
+
 def mcp_lock_held() -> bool:
-    path = Path.home() / ".linkedin-mcp" / "stdio.lock"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.touch(exist_ok=True)
-    try:
-        import fcntl
-    except ImportError:
-        return False
-    fd = os.open(path, os.O_RDWR)
-    try:
-        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        fcntl.flock(fd, fcntl.LOCK_UN)
-        return False
-    except (BlockingIOError, OSError):
-        return True
-    finally:
-        os.close(fd)
+    return lock_is_held()
 
 
 def _last_discover(cfg: AppConfig) -> datetime | None:

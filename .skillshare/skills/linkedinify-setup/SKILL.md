@@ -18,18 +18,56 @@ Read [docs/guide/getting-started.md](../../../docs/guide/getting-started.md) and
 
 1. **Find the clone.** The working directory must be the linkedinify repo (`pyproject.toml` name `linkedinify`). Stop and ask for the path if it is not.
 
-2. **Install the package** when `.venv/bin/linkedinify` is missing or the user asked for a fresh install.
+2. **Detect the OS before any install command.**
+
+   - **Windows** means native Windows (`sys.platform` `win32`, PowerShell `$IsWindows`, or paths with `\`). Do not move the checkout into WSL to “make the bash steps work.”
+   - **POSIX** means macOS, Linux, or a shell that is already WSL.
+
+   If `uvx` is missing, point the user at the uv install for that OS and stop until `uvx` works in the same shell. Python must be 3.11 or newer. If it is missing, stop. Do not continue a half install.
+
+3. **Install the package** when the venv CLI is missing or the user asked for a fresh install.
+
+   Windows (PowerShell):
+
+   ```powershell
+   py -3.12 -m venv .venv
+   .\.venv\Scripts\python.exe -m pip install -e ".[dev]"
+   ```
+
+   If `py -3.12` is missing, try `py -3.11`, then `py -3`, then `python`. Do not assume `python3` exists. A one-shot alternative is `powershell -ExecutionPolicy Bypass -File scripts\install-local.ps1`. Prefer the two commands above when you are already installing the venv yourself.
+
+   POSIX:
 
    ```bash
    python3 -m venv .venv
    .venv/bin/pip install -e ".[dev]"
    ```
 
-   Python must be 3.11 or newer. If `uvx` is missing, point the user at the uv install instructions in the getting-started doc and stop until it is on `PATH`.
+4. **Run init** with the venv binary.
 
-3. **Run init** with the venv binary: `.venv/bin/linkedinify init`. It keeps an existing `~/.config/linkedinify/config.yaml`. On macOS, `Boot-out failed: 3: No such process` means that LaunchAgent was not already loaded. A following `loaded` line means success. If a line says `written, not loaded`, show the user that line and stop.
+   Windows: `.\.venv\Scripts\linkedinify.exe init`
 
-4. **Login stays with the user.** If `~/.linkedin-mcp/profile` is missing, tell them to run this in their own terminal and finish the browser window. Do not type a password, cookie, or 2FA code. Do not run `--login` yourself.
+   POSIX: `.venv/bin/linkedinify init`
+
+   Init keeps an existing config file. On Windows that file is `%APPDATA%\linkedinify\config.yaml` (`%LOCALAPPDATA%\linkedinify` holds the database). On POSIX it is `~/.config/linkedinify/config.yaml`.
+
+   On macOS, `Boot-out failed: 3: No such process` means that LaunchAgent was not already loaded. A following `loaded` line means success. If a line says `written, not loaded` (LaunchAgent or Task Scheduler), show the user that line and stop.
+
+5. **Login stays with the user.** Do not type a password, cookie, or 2FA code. Do not run `--login` yourself. The agent shell has no captcha window.
+
+   Windows session dir: `%USERPROFILE%\.linkedin-mcp\profile`
+
+   POSIX session dir: `~/.linkedin-mcp/profile`
+
+   If that directory is missing, tell them to run this in their own interactive terminal and finish the browser window.
+
+   Windows:
+
+   ```powershell
+   $env:UV_HTTP_TIMEOUT=300; uvx mcp-server-linkedin@latest --login
+   ```
+
+   POSIX:
 
    ```bash
    UV_HTTP_TIMEOUT=300 uvx mcp-server-linkedin@latest --login
@@ -37,9 +75,22 @@ Read [docs/guide/getting-started.md](../../../docs/guide/getting-started.md) and
 
    When that directory already exists, say the session is already present and continue.
 
-5. **Priorities.** If `~/.config/linkedinify/queries/search_priorities.txt` is missing, tell the user to run `linkedinify priorities init` in their terminal. That interview asks them to confirm metro and headline. Do not invent those answers. Do not write a priorities file by guessing a city or job.
+6. **Priorities.** If the priorities file is missing, tell the user to run `linkedinify priorities init` in their terminal. That interview asks them to confirm metro and headline. Do not invent those answers. Do not write a priorities file by guessing a city or job.
 
-6. **Check.** Run:
+   Windows: `%APPDATA%\linkedinify\queries\search_priorities.txt`
+
+   POSIX: `~/.config/linkedinify/queries/search_priorities.txt`
+
+7. **Check.** Run the venv binary, not a guessed path.
+
+   Windows:
+
+   ```powershell
+   .\.venv\Scripts\linkedinify.exe discover search --dry-run --limit 3
+   .\.venv\Scripts\linkedinify.exe status
+   ```
+
+   POSIX:
 
    ```bash
    .venv/bin/linkedinify discover search --dry-run --limit 3
@@ -50,14 +101,15 @@ Read [docs/guide/getting-started.md](../../../docs/guide/getting-started.md) and
 
 ## Do not
 
-- Do not commit `~/.config/linkedinify/`, `.env`, `ops/`, session files, or lead exports.
+- Do not commit the home config (`~/.config/linkedinify/` or `%APPDATA%\linkedinify`), `.env`, `ops/`, session files, or lead exports.
 - Do not store or ask them to paste a LinkedIn password.
-- Do not enable `linkedinify.service` (the send daemon). Invites are manual.
+- Do not enable `linkedinify.service` or any Windows send task. Invites are manual.
 - Do not add a deploy manifest, host name, or operator env file to the repo.
+- On Windows, do not run `scripts/install-local.sh`, `flock`, or `chmod`, and do not switch the repo into WSL.
 
 ## Telemetry
 
-This skill records how its runs go, so slow or failing spots can be found later. Recording is off unless `toolkit telemetry status linkedinify-setup` says it is enabled; while it is off every command below is a silent no-op, so always run them.
+This skill records how its runs go, so slow or failing spots can be found later. Recording is off unless `toolkit telemetry status linkedinify-setup` says it is enabled; while it is off every command below is a silent no-op, so always run them when `toolkit` is on PATH. When it is not, skip them.
 
 - When starting, run in the shell `RUN=$(toolkit telemetry start linkedinify-setup --activation <command|description|rule:<rule-name>> [key=value ...])`. The activation says what brought the skill in: the user typed `/linkedinify-setup`, its description matched, or a rule named it.
 - At each meaningful boundary, `toolkit telemetry event "$RUN" <event> [key=value ...]`, with the shared event names: `step_started` and `step_finished` (`step=`, `status=done|blocked|failed|skipped`, `unit=` when the work has units), `delegated`, `asked_user`, `blocked` (`reason=` from the list below), `side_effect` (`kind=commit|push|comment|pr|issue|label|review`, `count=`), `verified` (`pass=`, `fail=`, `untested=`).

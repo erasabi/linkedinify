@@ -6,11 +6,13 @@ the other person created it. Repeating a sync does not double-count.
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
 import shutil
 import sqlite3
 import subprocess
+import sys
 import tempfile
 import urllib.error
 import urllib.request
@@ -61,6 +63,71 @@ def _linux_key() -> bytes:
     return hashlib.pbkdf2_hmac("sha1", b"peanuts", b"saltysalt", 1, dklen=16)
 
 
+def dpapi_payload_from_local_state(document: dict[str, Any]) -> bytes:
+    """Bytes after the DPAPI prefix in Chromium's os_crypt.encrypted_key."""
+    try:
+        encoded = document["os_crypt"]["encrypted_key"]
+    except (KeyError, TypeError) as exc:
+        raise MessageSyncError("Local State is missing os_crypt.encrypted_key") from exc
+    raw = base64.b64decode(encoded)
+    if raw.startswith(b"DPAPI"):
+        return raw[5:]
+    raise MessageSyncError("Local State os_crypt.encrypted_key is missing the DPAPI prefix")
+
+
+def chrome_cookie_parts(encrypted: bytes) -> tuple[str, bytes, bytes]:
+    """Prefix, 12-byte nonce, and ciphertext (including the GCM tag)."""
+    prefix = encrypted[:3]
+    if prefix not in (b"v10", b"v11", b"v20"):
+        raise MessageSyncError("unrecognized Chromium cookie prefix")
+    if len(encrypted) < 3 + 12 + 16:
+        raise MessageSyncError("Chromium cookie blob is too short")
+    return prefix.decode("ascii"), encrypted[3:15], encrypted[15:]
+
+
+def _dpapi_unprotect(data: bytes) -> bytes:
+    import ctypes
+    from ctypes import wintypes
+
+    class DATA_BLOB(ctypes.Structure):
+        _fields_ = [("cbData", wintypes.DWORD), ("pbData", ctypes.POINTER(ctypes.c_byte))]
+
+    buffer = ctypes.create_string_buffer(data, len(data))
+    blob_in = DATA_BLOB(len(data), ctypes.cast(buffer, ctypes.POINTER(ctypes.c_byte)))
+    blob_out = DATA_BLOB()
+    if not ctypes.windll.crypt32.CryptUnprotectData(
+        ctypes.byref(blob_in), None, None, None, None, 0, ctypes.byref(blob_out)
+    ):
+        raise MessageSyncError("could not decrypt the LinkedIn browser cookie")
+    try:
+        return ctypes.string_at(blob_out.pbData, blob_out.cbData)
+    finally:
+        ctypes.windll.kernel32.LocalFree(blob_out.pbData)
+
+
+def _windows_key() -> bytes:
+    path = PROFILE_ROOT / "Local State"
+    if not path.is_file():
+        raise MessageSyncError("no Chromium Local State under ~/.linkedin-mcp/profile")
+    document = json.loads(path.read_text(encoding="utf-8"))
+    return _dpapi_unprotect(dpapi_payload_from_local_state(document))
+
+
+def _windows_cookie_plain(encrypted: bytes, key: bytes) -> str:
+    try:
+        from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    except ImportError as exc:
+        raise MessageSyncError("cryptography is required to read Windows Chromium cookies") from exc
+    if encrypted[:3] not in (b"v10", b"v11", b"v20"):
+        return _dpapi_unprotect(encrypted).decode("utf-8", "replace")
+    _prefix, nonce, ciphertext = chrome_cookie_parts(encrypted)
+    try:
+        plain = AESGCM(key).decrypt(nonce, ciphertext, None)
+    except Exception as exc:
+        raise MessageSyncError("could not decrypt the LinkedIn browser cookie") from exc
+    return plain.decode("utf-8", "replace")
+
+
 def _aes_cbc_decrypt(blob: bytes, key: bytes) -> bytes:
     if blob.startswith(b"v10") or blob.startswith(b"v11"):
         blob = blob[3:]
@@ -76,12 +143,21 @@ def _aes_cbc_decrypt(blob: bytes, key: bytes) -> bytes:
     return proc.stdout.rstrip(b"\x00\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d\x0e\x0f\x10")
 
 
+def _host_key() -> bytes:
+    if sys.platform == "win32":
+        return _windows_key()
+    return _linux_key()
+
+
 def _decrypt_cookie(value: str, encrypted: bytes, key: bytes) -> str:
     if value:
         return value
     if not encrypted:
         return ""
-    return _aes_cbc_decrypt(encrypted, key).decode("utf-8", "replace")
+    blob = bytes(encrypted)
+    if sys.platform == "win32":
+        return _windows_cookie_plain(blob, key)
+    return _aes_cbc_decrypt(blob, key).decode("utf-8", "replace")
 
 
 def linkedin_cookies() -> dict[str, str]:
@@ -89,7 +165,7 @@ def linkedin_cookies() -> dict[str, str]:
     db_path = _cookie_db()
     if db_path is None:
         raise MessageSyncError("no LinkedIn browser profile under ~/.linkedin-mcp/profile")
-    key = _linux_key()
+    key = _host_key()
     with tempfile.TemporaryDirectory() as tmp:
         copy = Path(tmp) / "Cookies"
         shutil.copy(db_path, copy)

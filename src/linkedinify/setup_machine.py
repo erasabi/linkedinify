@@ -8,15 +8,11 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from xml.sax.saxutils import escape
 
 import yaml
 
-from linkedinify.config import example_config_path, repo_root, xdg_config_dir
-
-
-def xdg_data_dir() -> Path:
-    base = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share"))
-    return base / "linkedinify"
+from linkedinify.config import example_config_path, repo_root, xdg_config_dir, xdg_data_dir
 
 
 def seed_example_path() -> Path:
@@ -44,10 +40,13 @@ def init_machine() -> list[str]:
         disc = raw.setdefault("discovery", {})
         disc["priorities_file"] = str(conf / "queries" / "search_priorities.txt")
         disc["seed_files"] = [str(conf / "seeds" / "staffing_companies.json")]
+        _use_windows_mcp(raw)
         cfg_path.write_text(yaml.safe_dump(raw, sort_keys=False))
         notes.append(f"Wrote {cfg_path}")
     else:
         notes.append(f"Kept existing {cfg_path}")
+        if _rewrite_windows_mcp(cfg_path):
+            notes.append(f"Pointed MCP launcher at scripts/mcp-linkedin.py in {cfg_path}")
 
     seed_dest = conf / "seeds" / "staffing_companies.json"
     if not seed_dest.is_file():
@@ -70,11 +69,60 @@ def init_machine() -> list[str]:
     return notes
 
 
+def windows_mcp_launch(command: str, platform_name: str, python: str, script: str) -> tuple[str, list[str]] | None:
+    """Python executable and script args when this host should not use the shell launcher."""
+    if platform_name != "win32":
+        return None
+    normalized = command.replace("\\", "/")
+    if normalized and not normalized.endswith("scripts/mcp-linkedin.sh"):
+        return None
+    return python, [script]
+
+
+def _use_windows_mcp(raw: dict) -> bool:
+    """Point a new or default config at the Python MCP launcher. No-op off Windows."""
+    mcp = raw.setdefault("mcp", {})
+    launch = windows_mcp_launch(
+        str(mcp.get("command") or ""),
+        sys.platform,
+        sys.executable,
+        str((repo_root() / "scripts" / "mcp-linkedin.py").resolve()),
+    )
+    if launch is None:
+        return False
+    mcp["command"], mcp["args"] = launch
+    return True
+
+
+def _rewrite_windows_mcp(cfg_path: Path) -> bool:
+    raw = yaml.safe_load(cfg_path.read_text(encoding="utf-8")) or {}
+    if not isinstance(raw, dict) or not _use_windows_mcp(raw):
+        return False
+    cfg_path.write_text(yaml.safe_dump(raw, sort_keys=False), encoding="utf-8")
+    return True
+
+
+def _venv_cli() -> Path:
+    if sys.platform == "win32":
+        candidate = repo_root() / ".venv" / "Scripts" / "linkedinify.exe"
+    else:
+        candidate = repo_root() / ".venv" / "bin" / "linkedinify"
+    return candidate if candidate.is_file() else Path(sys.argv[0]).resolve()
+
+
 def _install_wrapper(env_path: Path) -> Path:
     bin_dir = Path.home() / ".local" / "bin"
     bin_dir.mkdir(parents=True, exist_ok=True)
-    venv_bin = repo_root() / ".venv" / "bin" / "linkedinify"
-    target = venv_bin if venv_bin.is_file() else Path(sys.argv[0]).resolve()
+    target = _venv_cli()
+    if sys.platform == "win32":
+        wrapper = bin_dir / "linkedinify.cmd"
+        wrapper.write_text(
+            "@echo off\r\n"
+            f'for /f "usebackq tokens=1,* delims==" %%A in ("{env_path}") do set "%%A=%%B"\r\n'
+            f'"{target}" %*\r\n',
+            encoding="utf-8",
+        )
+        return wrapper
     wrapper = bin_dir / "linkedinify"
     wrapper.write_text(
         "#!/bin/sh\n"
@@ -93,6 +141,8 @@ def _install_services(binary: Path) -> list[str]:
         return _install_launchd(binary)
     if system == "Linux":
         return _install_systemd(binary)
+    if system == "Windows":
+        return _install_windows_tasks(binary)
     return [f"No service install for {system}. Run `linkedinify dashboard` in a terminal."]
 
 
@@ -128,6 +178,121 @@ def _install_systemd(binary: Path) -> list[str]:
     for unit in enabled:
         subprocess.run(["systemctl", "--user", "enable", "--now", unit], check=False)
     return [f"Enabled user units in {unit_dir}: {', '.join(enabled)}"]
+
+
+def service_load_note(name: str, returncode: int, detail: str) -> str:
+    if returncode == 0:
+        return f"{name}: loaded"
+    text = detail.strip() or "create failed"
+    return f"{name}: written, not loaded ({text})"
+
+
+def _xml(text: str) -> str:
+    return escape(text, {'"': "&quot;"})
+
+
+def task_xml(command: Path, arguments: str, kind: str) -> str:
+    """User Task Scheduler document. kind is logon, hourly, daily-1015, or daily-1830."""
+    triggers = {
+        "logon": """
+    <LogonTrigger>
+      <Enabled>true</Enabled>
+    </LogonTrigger>""",
+        "hourly": """
+    <LogonTrigger>
+      <Enabled>true</Enabled>
+    </LogonTrigger>
+    <TimeTrigger>
+      <Repetition>
+        <Interval>PT1H</Interval>
+        <StopAtDurationEnd>false</StopAtDurationEnd>
+      </Repetition>
+      <StartBoundary>2026-01-01T00:00:00</StartBoundary>
+      <Enabled>true</Enabled>
+    </TimeTrigger>""",
+        "daily-1015": """
+    <CalendarTrigger>
+      <StartBoundary>2026-01-01T10:15:00</StartBoundary>
+      <Enabled>true</Enabled>
+      <ScheduleByDay>
+        <DaysInterval>1</DaysInterval>
+      </ScheduleByDay>
+    </CalendarTrigger>""",
+        "daily-1830": """
+    <CalendarTrigger>
+      <StartBoundary>2026-01-01T18:30:00</StartBoundary>
+      <Enabled>true</Enabled>
+      <ScheduleByDay>
+        <DaysInterval>1</DaysInterval>
+      </ScheduleByDay>
+    </CalendarTrigger>""",
+    }[kind]
+    restart = ""
+    limit = "PT0S" if kind == "logon" else "PT2H"
+    if kind == "logon":
+        restart = """
+    <RestartOnFailure>
+      <Interval>PT5S</Interval>
+      <Count>999</Count>
+    </RestartOnFailure>"""
+    args = f"\n      <Arguments>{_xml(arguments)}</Arguments>" if arguments else ""
+    return f"""<?xml version="1.0" encoding="UTF-16"?>
+<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+  <Triggers>{triggers}
+  </Triggers>
+  <Principals>
+    <Principal id="Author">
+      <LogonType>InteractiveToken</LogonType>
+      <RunLevel>LeastPrivilege</RunLevel>
+    </Principal>
+  </Principals>
+  <Settings>
+    <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>
+    <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
+    <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
+    <StartWhenAvailable>true</StartWhenAvailable>
+    <ExecutionTimeLimit>{limit}</ExecutionTimeLimit>{restart}
+    <Enabled>true</Enabled>
+  </Settings>
+  <Actions Context="Author">
+    <Exec>
+      <Command>{_xml(str(command))}</Command>{args}
+    </Exec>
+  </Actions>
+</Task>
+"""
+
+
+def _install_windows_tasks(binary: Path) -> list[str]:
+    task_dir = xdg_data_dir() / "tasks"
+    task_dir.mkdir(parents=True, exist_ok=True)
+    discover = task_dir / "discover-daily.cmd"
+    discover.write_text(
+        "@echo off\r\n"
+        f'"{binary}" discover search --limit 20\r\n'
+        "if errorlevel 1 exit /b %errorlevel%\r\n"
+        f'"{binary}" discover seeds --limit 10\r\n',
+        encoding="utf-8",
+    )
+    specs = [
+        ("linkedinify-dashboard", binary, "dashboard", "logon"),
+        ("linkedinify-catchup", binary, "catch-up", "hourly"),
+        ("linkedinify-discover", discover, "", "daily-1015"),
+        ("linkedinify-reconcile", binary, "reconcile --force", "daily-1830"),
+    ]
+    notes: list[str] = []
+    for name, command, arguments, kind in specs:
+        xml_path = task_dir / f"{name}.xml"
+        xml_path.write_text(task_xml(command, arguments, kind), encoding="utf-16")
+        result = subprocess.run(
+            ["schtasks", "/Create", "/TN", name, "/XML", str(xml_path), "/F"],
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        detail = (result.stderr or result.stdout or "").strip()
+        notes.append(service_load_note(name, result.returncode, detail))
+    return notes
 
 
 def _install_launchd(binary: Path) -> list[str]:
